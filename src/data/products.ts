@@ -649,6 +649,32 @@ export const PRODUCTS: Product[] = [
   },
 
   {
+    id: 61,
+    name: "Buquê Colors",
+    description:
+      "Buquê com 5 rosas nacionais coloridas, baby breath e folhagem, embrulho temático com laço.",
+    price: 9990,
+    category: "buques",
+    image: "/images/buque-5-rosas-coloridas.jpeg",
+    maxChocolates: 6,
+    polaroidesMax: 6,
+    note: "Obs: a embalagem/folhagem podem variar.",
+  },
+  {
+    id: 62,
+    name: "Buquê Formatura",
+    description:
+      "Buquê temático de formatura com flores e folhagem, embrulho temático com laço.",
+    price: 6990,
+    category: "buques",
+    image: "/images/buque-formatura.jpeg",
+    maxChocolates: 5,
+    hideBalao: true,
+    polaroidesMax: 3,
+    note: "Obs: consulte a disponibilidade. Podem haver pequenas mudanças na composição.",
+  },
+
+  {
     id: 22,
     name: "Cartão Buquê",
     description:
