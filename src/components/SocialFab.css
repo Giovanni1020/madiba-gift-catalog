@@ -67,6 +67,11 @@
     );
 }
 
+/* Localização — vermelho do Google Maps */
+.social-fab__btn--maps {
+  background: #ea4335;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .social-fab__btn { transition: none; }
   .social-fab__btn:active { transform: none; }

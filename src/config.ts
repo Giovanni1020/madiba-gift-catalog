@@ -7,3 +7,6 @@ export const STORE_NAME = "Madiba";
 
 // Perfil público do Instagram da loja (usado no FAB social).
 export const STORE_INSTAGRAM = "https://www.instagram.com/madibagarden/";
+
+// Endereço físico da loja no Google Maps (usado no FAB social).
+export const STORE_MAPS_URL = "https://maps.app.goo.gl/cGdUM5RGYjh348kP9";
