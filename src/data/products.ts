@@ -340,7 +340,6 @@ export const PRODUCTS: Product[] = [
     image: "/images/buque-5-rosas-importadas.jpeg",
     video: "/vids/buque-5-rosas-importadas.mp4",
     lazyVideo: false,
-    featured: true,
     maxChocolates: 5,
     note: "Obs: a embalagem/folhagem podem variar.",
   },
@@ -403,6 +402,10 @@ export const PRODUCTS: Product[] = [
     category: "buques",
     image: "/images/buque-de-flores-do-campo.jpeg",
     maxChocolates: 5,
+    promo: {
+      price: 5990,
+      expiresAt: "2026-12-24",
+    },
   },
   {
     id: 59,
@@ -432,7 +435,6 @@ export const PRODUCTS: Product[] = [
     name: "Buquê Medelin",
     description:
       "Buquê com 3 rosas vermelhas importadas e 1 girassol, solidago, baby breath, embrulho preto e dourado.",
-    featured: true,
     price: 12490,
     category: "buques",
     image: "/images/buque-3-rosas-importadas-1-girassol.jpeg",
@@ -449,6 +451,7 @@ export const PRODUCTS: Product[] = [
     price: 5990, // "a partir de" = menor variante (2 girassóis)
     category: "buques",
     image: "/images/buque-girassol-2.jpeg",
+    featured: true,
     maxChocolates: 4, // default/fallback; cada variante sobrepõe
     note: "Obs: a embalagem/folhagem podem variar.",
     variants: [
@@ -805,7 +808,6 @@ export const PRODUCTS: Product[] = [
     price: 18990,
     category: "cestas",
     image: "/images/box-for-lovers.jpeg",
-    featured: true,
     exclusiveExtras: true,
   },
 
