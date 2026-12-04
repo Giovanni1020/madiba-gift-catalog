@@ -96,6 +96,17 @@ function horarioCedoDemais(dataIso: string, horario: string): boolean {
   return inicioSlot.getTime() - Date.now() < ANTECEDENCIA_MIN_MS;
 }
 
+// HOJE a loja só atende a partir das 16h: qualquer janela que comece antes disso
+// aparece na lista como "indisponível" quando a data escolhida é o dia de hoje.
+const PRIMEIRA_HORA_HOJE = 16;
+
+function horarioAntesDaAberturaDeHoje(dataIso: string, horario: string): boolean {
+  if (dataIso !== isoLocalDate(0)) return false; // só corta quando a data é hoje
+  const inicioHora = parseInt(horario, 10); // "9h às 10h" → 9
+  if (Number.isNaN(inicioHora)) return false;
+  return inicioHora < PRIMEIRA_HORA_HOJE;
+}
+
 // A janela 12h às 13h só é atendida aos sábados — em qualquer outro dia (ou sem
 // data escolhida) fica bloqueada. Parse de dia da semana igual ao isDomingo.
 function horarioSoSabado(dataIso: string, horario: string): boolean {
@@ -112,7 +123,7 @@ function horariosVisiveis(dataIso: string): string[] {
 }
 
 // Bloqueio efetivo = restrição predefinida da data OU antecedência mínima de hoje
-// OU janela exclusiva de sábado. Ponto único de verdade, usado na lista e no
+// OU janelas de hoje antes das 16h OU janela exclusiva de sábado. Ponto único de verdade, usado na lista e no
 // efeito que limpa a seleção.
 function horarioBloqueado(
   tipo: "entrega" | "retirada",
@@ -122,6 +133,7 @@ function horarioBloqueado(
   return (
     horarioInvalido(tipo, dataIso, horario) ||
     horarioCedoDemais(dataIso, horario) ||
+    horarioAntesDaAberturaDeHoje(dataIso, horario) ||
     horarioSoSabado(dataIso, horario)
   );
 }
