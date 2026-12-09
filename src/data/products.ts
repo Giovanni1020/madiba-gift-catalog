@@ -511,6 +511,18 @@ export const PRODUCTS: Product[] = [
     maxChocolates: 3,
   },
   {
+    id: 63,
+    name: "Buquê Alstroemélias Azuis",
+    description:
+      "Buquê de alstroemélias azuis (astromélias), embrulho temático com laço.",
+    note: "Obs: a embalagem/folhagem podem variar.",
+    price: 7990,
+    category: "buques",
+    image: "/images/buque-astromelias-azul.jpeg",
+    maxChocolates: 6,
+    polaroidesMax: 6,
+  },
+  {
     id: 34,
     name: "Buquê Girassol",
     description: "Buquê com 1 girassol, embrulho temático com laço.",
