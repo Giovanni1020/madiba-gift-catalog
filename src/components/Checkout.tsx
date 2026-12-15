@@ -27,18 +27,59 @@ function formatBRL(cents: number): string {
   });
 }
 
-// Janelas de entrega: 1 em 1 hora, das 9h às 18h (9h às 10h … 17h às 18h).
-const HORARIOS = Array.from({ length: 9 }, (_, i) => `${9 + i}h às ${10 + i}h`);
+// Expediente e duração das janelas de entrega/retirada.
+const ABERTURA_MIN = 9 * 60; // 9h
+const FECHAMENTO_MIN = 18 * 60; // 18h
+const JANELA_PADRAO_MIN = 90; // 1h30
+const JANELA_DESEMPATE_MIN = 120; // 2h — fecha o expediente quando 1h30 não divide
 
-// Janela de almoço: a loja só atende das 12h às 13h aos sábados. Nos demais
+// "9h" / "10h30" — rótulo de um horário em minutos desde a meia-noite.
+function rotuloHorario(minutos: number): string {
+  const h = Math.floor(minutos / 60);
+  const m = minutos % 60;
+  return m === 0 ? `${h}h` : `${h}h${String(m).padStart(2, "0")}`;
+}
+
+// Janelas de 1h30, das 9h às 18h (9h às 10h30 … 16h30 às 18h). Se o que sobra do
+// expediente não fecha em 1h30, a última janela vira o bloco de desempate de 2h.
+function gerarHorarios(): string[] {
+  const janelas: string[] = [];
+  for (let inicio = ABERTURA_MIN; inicio < FECHAMENTO_MIN; ) {
+    const restante = FECHAMENTO_MIN - inicio;
+    const duracao =
+      restante === JANELA_DESEMPATE_MIN || restante < JANELA_PADRAO_MIN
+        ? restante
+        : JANELA_PADRAO_MIN;
+    const fim = inicio + duracao;
+    janelas.push(`${rotuloHorario(inicio)} às ${rotuloHorario(fim)}`);
+    inicio = fim;
+  }
+  return janelas;
+}
+
+const HORARIOS = gerarHorarios();
+
+// Minutos desde a meia-noite em que a janela começa ("10h30 às 12h" → 630).
+// NaN só se o rótulo não vier no formato esperado (não acontece com gerarHorarios).
+function inicioEmMinutos(horario: string): number {
+  const m = /^(\d{1,2})h(\d{2})?/.exec(horario);
+  if (!m) return NaN;
+  return Number(m[1]) * 60 + Number(m[2] ?? 0);
+}
+
+// Janela de almoço: a loja só atende das 12h às 13h30 aos sábados. Nos demais
 // dias esse horário nem aparece na lista (ver horariosVisiveis).
-const HORARIO_SO_SABADO = "12h às 13h";
+const HORARIO_SO_SABADO = "12h às 13h30";
 
-// Todas as janelas que começam antes das 15h (9h às 10h … 14h às 15h).
-const HORARIOS_ANTES_DAS_15H = HORARIOS.filter((h) => parseInt(h, 10) < 15);
+// Todas as janelas que começam antes das 15h (9h às 10h30 … 13h30 às 15h).
+const HORARIOS_ANTES_DAS_15H = HORARIOS.filter(
+  (h) => inicioEmMinutos(h) < 15 * 60,
+);
 
-// Todas as janelas que começam antes das 12h (9h às 10h … 11h às 12h).
-const HORARIOS_ANTES_DAS_12H = HORARIOS.filter((h) => parseInt(h, 10) < 12);
+// Todas as janelas que começam antes das 12h (9h às 10h30 e 10h30 às 12h).
+const HORARIOS_ANTES_DAS_12H = HORARIOS.filter(
+  (h) => inicioEmMinutos(h) < 12 * 60,
+);
 
 // "Modo inválido": horários que aparecem na lista, mas NÃO podem ser escolhidos
 // em datas específicas (data ISO yyyy-mm-dd → conjunto de horários bloqueados).
@@ -83,16 +124,16 @@ function isoLocalDate(offsetDias: number): string {
 }
 
 // Antecedência mínima de 30min para o DIA DE HOJE: um horário cujo início esteja a
-// menos de 30min do agora não pode ser escolhido (ex.: às 9h40, a janela "10h às 11h"
-// ainda vale; às 9h50, não). Em datas futuras não há corte por hora.
+// menos de 30min do agora não pode ser escolhido (ex.: às 10h, a janela "10h30 às 12h"
+// ainda vale; às 10h10, não). Em datas futuras não há corte por hora.
 const ANTECEDENCIA_MIN_MS = 30 * 60 * 1000;
 
 function horarioCedoDemais(dataIso: string, horario: string): boolean {
   if (dataIso !== isoLocalDate(0)) return false; // só corta quando a data é hoje
-  const inicioHora = parseInt(horario, 10); // "9h às 10h" → 9
-  if (Number.isNaN(inicioHora)) return false;
+  const inicio = inicioEmMinutos(horario); // "10h30 às 12h" → 630
+  if (Number.isNaN(inicio)) return false;
   const inicioSlot = new Date();
-  inicioSlot.setHours(inicioHora, 0, 0, 0);
+  inicioSlot.setHours(Math.floor(inicio / 60), inicio % 60, 0, 0);
   return inicioSlot.getTime() - Date.now() < ANTECEDENCIA_MIN_MS;
 }
 
@@ -102,12 +143,12 @@ const PRIMEIRA_HORA_HOJE = 16;
 
 function horarioAntesDaAberturaDeHoje(dataIso: string, horario: string): boolean {
   if (dataIso !== isoLocalDate(0)) return false; // só corta quando a data é hoje
-  const inicioHora = parseInt(horario, 10); // "9h às 10h" → 9
-  if (Number.isNaN(inicioHora)) return false;
-  return inicioHora < PRIMEIRA_HORA_HOJE;
+  const inicio = inicioEmMinutos(horario); // "16h30 às 18h" → 990
+  if (Number.isNaN(inicio)) return false;
+  return inicio < PRIMEIRA_HORA_HOJE * 60;
 }
 
-// A janela 12h às 13h só é atendida aos sábados — em qualquer outro dia (ou sem
+// A janela 12h às 13h30 só é atendida aos sábados — em qualquer outro dia (ou sem
 // data escolhida) fica bloqueada. Parse de dia da semana igual ao isDomingo.
 function horarioSoSabado(dataIso: string, horario: string): boolean {
   if (horario !== HORARIO_SO_SABADO) return false;
@@ -498,8 +539,8 @@ export default function Checkout({ form, onClose, onSent }: CheckoutProps) {
             </label>
 
             <p className="checkout__note">
-              ⏰ A entrega ocorre dentro de um período de aproximadamente 2
-              horas — a loja confirma o horário exato.
+              ⏰ A entrega ocorre dentro de um período de aproximadamente 1h30
+              — a loja confirma o horário exato.
             </p>
             <label className="checkout__field">
               <span className="checkout__label">Horário de entrega *</span>
