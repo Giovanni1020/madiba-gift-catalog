@@ -268,39 +268,12 @@ export const CATEGORY_LABELS: Record<Category, string> = {
 
 export const PRODUCTS: Product[] = [
   // ── Buquês ───────────────────────────────────────────────────────────────
-  // Os combos abrem a lista de propósito: `featured` os põe logo depois da
-  // promoção ativa (ver rank() em useFilter), e entre os "Popular" vale a ordem
-  // daqui — serem os primeiros é o que os mantém no topo da vitrine, juntos.
-  {
-    id: 54,
-    name: "Combo Pelúcia + Buquê 5 Rosas",
-    description:
-      "Buquê com 5 rosas vermelhas, mosquitinho e folhagem, embrulho temático com laço, acompanhado de uma pelúcia.",
-    price: 12990,
-    category: "buques",
-    image: "/images/combo-pelucia-buque-5-rosas-nacionais.jpeg",
-    featured: true,
-    maxChocolates: 6,
-    note: "Obs: a pelúcia pode variar. A embalagem/folhagem podem variar.",
-  },
-  {
-    id: 58,
-    name: "Combo Pelúcia + Buquê 2 Girassóis",
-    description:
-      "Buquê com 2 girassóis, mosquitinho, solidago e folhagem, embrulho temático com laço, acompanhado de uma pelúcia.",
-    price: 9990,
-    category: "buques",
-    image: "/images/combo-pelucia-buque-2-girassois.jpeg",
-    featured: true,
-    maxChocolates: 6,
-    note: "Obs: a pelúcia pode variar. A embalagem/folhagem podem variar.",
-  },
   {
     id: 40,
     name: "Buquê 1 Rosa Importada",
     description:
       "Buquê com 1 rosa importada, baby breath e folhagem, embrulho temático com laço.",
-    price: 4490,
+    price: 4990,
     category: "buques",
     image: "/images/buque-1-rosa-importada.jpeg",
     polaroidesMax: 3, // buquê de uma flor só: até 3 fotos
@@ -324,7 +297,7 @@ export const PRODUCTS: Product[] = [
     name: "Buquê 3 Rosas Cor de Rosa",
     description:
       "Buquê com 3 rosas cor de rosa, baby breath e folhagem, embrulho temático com laço.",
-    price: 7990,
+    price: 8990,
     category: "buques",
     image: "/images/buque-3-rosas-cor-de-rosa.jpeg",
     maxChocolates: 3,
@@ -335,7 +308,7 @@ export const PRODUCTS: Product[] = [
     name: "Buquê 5 Rosas Importadas",
     description:
       "Buquê com 5 rosas vermelhas importadas e folhagem verde, embrulho vermelho elegante.",
-    price: 14990,
+    price: 15490,
     category: "buques",
     image: "/images/buque-5-rosas-importadas.jpeg",
     video: "/vids/buque-5-rosas-importadas.mp4",
@@ -348,7 +321,7 @@ export const PRODUCTS: Product[] = [
     name: "Buquê 3 Rosas Vermelhas Importadas",
     description:
       "Buquê com 3 rosas vermelhas importadas, baby breath e folhagem, embrulho vermelho.",
-    price: 10490,
+    price: 11990,
     category: "buques",
     image: "/images/buque-3-rosas-vermelhas-importadas.jpeg",
     maxChocolates: 3,
@@ -359,7 +332,7 @@ export const PRODUCTS: Product[] = [
     name: "Buquê 5 Rosas Nacionais",
     description:
       "Buquê com 5 rosas vermelhas nacionais, baby breath e folhagem, embrulho temático com laço.",
-    price: 9990,
+    price: 12490,
     category: "buques",
     image: "/images/buque-5-rosas-nacionais.jpeg",
     maxChocolates: 5,
@@ -375,7 +348,7 @@ export const PRODUCTS: Product[] = [
     name: "Buquê 3 Rosas Nacionais",
     description:
       "Buquê com 3 rosas vermelhas nacionais, baby breath e folhagem, embrulho temático com laço.",
-    price: 7990,
+    price: 8990,
     category: "buques",
     image: "/images/buque-3-rosas-vermelhas-nacionais.jpeg",
     maxChocolates: 5,
@@ -387,7 +360,7 @@ export const PRODUCTS: Product[] = [
     description:
       "Buquê estilo coreano feito de lírio oriental rosa e alstroemélias rosas, montado em espuma floral hidratada.",
     note: "Obs: pode haver variação na cor das alstroemélias e/ou na embalagem.",
-    price: 14990,
+    price: 15990,
     category: "buques",
     image: "/images/buque-lirio-oriental-rosa.jpeg",
     maxChocolates: 6,
@@ -412,7 +385,7 @@ export const PRODUCTS: Product[] = [
     name: "Buquê Van Gogh - Noite Estrelada",
     description:
       'Buquê inspirado em "A Noite Estrelada", de Van Gogh, com embrulho temático da obra.',
-    price: 10490,
+    price: 11490,
     category: "buques",
     image: "/images/buque-van-gogh.jpeg",
     maxChocolates: 6,
@@ -424,7 +397,7 @@ export const PRODUCTS: Product[] = [
     name: "Buquê 10 Rosas Importadas",
     description:
       "Buquê com 10 rosas importadas, baby breath e folhagem, embrulho elegante com laço.",
-    price: 29990,
+    price: 30490,
     category: "buques",
     image: "/images/buque-10-rosas-importadas.jpeg",
     maxChocolates: 10,
@@ -435,7 +408,7 @@ export const PRODUCTS: Product[] = [
     name: "Buquê Medelin",
     description:
       "Buquê com 3 rosas vermelhas importadas e 1 girassol, solidago, baby breath, embrulho preto e dourado.",
-    price: 12490,
+    price: 13490,
     category: "buques",
     image: "/images/buque-3-rosas-importadas-1-girassol.jpeg",
     video: "/vids/buque-medelin.mp4",
@@ -448,7 +421,7 @@ export const PRODUCTS: Product[] = [
     name: "Buquê Girassol Tradicional",
     description:
       "Buquê de girassóis com baby breath e folhagem, embrulho temático com laço.",
-    price: 5990, // "a partir de" = menor variante (2 girassóis)
+    price: 7990, // "a partir de" = menor variante (2 girassóis)
     category: "buques",
     image: "/images/buque-girassol-2.jpeg",
     featured: true,
@@ -458,20 +431,20 @@ export const PRODUCTS: Product[] = [
       {
         id: "2-girassois",
         label: "2 girassóis",
-        price: 5990,
+        price: 7990,
         maxChocolates: 4,
       },
       {
         id: "3-girassois",
         label: "3 girassóis",
         image: "/images/buque-girassol-3.jpeg",
-        price: 8990,
+        price: 10490,
         maxChocolates: 6,
       },
       {
         id: "4-girassois",
         label: "4 girassóis",
-        price: 11990,
+        price: 13990,
         maxChocolates: 8,
       },
     ],
@@ -481,7 +454,7 @@ export const PRODUCTS: Product[] = [
     name: "Buquê 1 Girassol com Mosquitinho Azul",
     description:
       "Buquê com 1 girassol e mosquitinho azul, embrulho temático com laço.",
-    price: 5990,
+    price: 6990,
     category: "buques",
     image: "/images/buque-1-girassol-Mos-Azul.jpeg",
     polaroidesMax: 3, // buquê de uma flor só: até 3 fotos
@@ -494,7 +467,7 @@ export const PRODUCTS: Product[] = [
     description:
       "Buquê de alstroemélias rosas (astromélias), embrulho temático com laço.",
     note: "Obs: a embalagem/folhagem podem variar.",
-    price: 7490,
+    price: 7990,
     category: "buques",
     image: "/images/buque_astromelias_rosa.jpeg",
     maxChocolates: 3,
@@ -505,7 +478,7 @@ export const PRODUCTS: Product[] = [
     description:
       "Buquê de alstroemélias laranjas (astromélias), embrulho temático com laço.",
     note: "Obs: a embalagem/folhagem podem variar.",
-    price: 7490,
+    price: 7990,
     category: "buques",
     image: "/images/buque_astromelias_laranja.jpeg",
     maxChocolates: 3,
@@ -516,7 +489,7 @@ export const PRODUCTS: Product[] = [
     description:
       "Buquê de alstroemélias azuis (astromélias), embrulho temático com laço.",
     note: "Obs: a embalagem/folhagem podem variar.",
-    price: 7990,
+    price: 8490,
     category: "buques",
     image: "/images/buque-astromelias-azul.jpeg",
     maxChocolates: 6,
@@ -527,29 +500,18 @@ export const PRODUCTS: Product[] = [
     name: "Buquê Girassol",
     description: "Buquê com 1 girassol, embrulho temático com laço.",
     note: "Obs: a embalagem/folhagem podem variar.",
-    price: 3990,
+    price: 4990,
     category: "buques",
     image: "/images/buque-girassol-normal.jpeg",
     polaroidesMax: 3, // buquê de uma flor só: até 3 fotos
     maxChocolates: 3,
   },
   {
-    id: 46,
-    name: "Buquê Debutante",
-    description:
-      "Buquê com 15 rosas cor de rosa, alstroemélias rosas e complementos.",
-    price: 44990,
-    category: "buques",
-    image: "/images/buque-debutante.jpeg",
-    maxChocolates: 10,
-    note: "Obs: a embalagem/folhagem podem variar.",
-  },
-  {
     id: 44,
     name: "Buquê de Letras",
     description:
       "Buquê com 15 a 17 rosas importadas e letra feita com flores naturais.",
-    price: 43490,
+    price: 49990,
     category: "buques",
     image: "/images/buque-letras.jpeg",
     note: "Obs: a letra é personalizada (combinada no pedido). A embalagem/folhagem podem variar.",
@@ -562,7 +524,7 @@ export const PRODUCTS: Product[] = [
     name: "Buquê da Princesa Jasmine",
     description:
       "Buquê com 1 gérbera amarela, mosquitinho e samambaia, embrulho azul e branco com laço e plaquinha da princesa Jasmine.",
-    price: 4990,
+    price: 5490,
     category: "buques",
     image: "/images/buque-princesa-1.jpeg",
     maxChocolates: 2,
@@ -577,7 +539,7 @@ export const PRODUCTS: Product[] = [
     name: "Buquê da Princesa Cinderela",
     description:
       "Buquê com 1 gérbera branca, mosquitinho e samambaia, embrulho azul com laço e plaquinha da princesa Cinderela.",
-    price: 4990,
+    price: 5490,
     category: "buques",
     image: "/images/buque-princesa-2.jpeg",
     maxChocolates: 2,
@@ -592,7 +554,7 @@ export const PRODUCTS: Product[] = [
     name: "Buquê da Princesa Moana",
     description:
       "Buquê com 1 gérbera laranja, mosquitinho e samambaia, embrulho branco e verde com laço e plaquinha da princesa Moana.",
-    price: 4990,
+    price: 5490,
     category: "buques",
     image: "/images/buque-princesa-3.jpeg",
     maxChocolates: 2,
@@ -607,7 +569,7 @@ export const PRODUCTS: Product[] = [
     name: "Buquê da Princesa Branca de Neve",
     description:
       "Buquê com 1 gérbera amarela, mosquitinho e samambaia, embrulho branco e azul com laço e plaquinha da princesa Branca de Neve.",
-    price: 4990,
+    price: 5490,
     category: "buques",
     image: "/images/buque-princesa-4.jpeg",
     maxChocolates: 2,
@@ -622,7 +584,7 @@ export const PRODUCTS: Product[] = [
     name: "Buquê da Princesa Ariel",
     description:
       "Buquê com 1 gérbera vermelha, mosquitinho e folhagem, embrulho vermelho e branco com laço e plaquinha da princesa Ariel.",
-    price: 4990,
+    price: 5490,
     category: "buques",
     image: "/images/buque-princesa-5.jpeg",
     maxChocolates: 2,
@@ -637,7 +599,7 @@ export const PRODUCTS: Product[] = [
     name: "Buquê da Princesa Rapunzel",
     description:
       "Buquê com 1 gérbera rosa, mosquitinho e samambaia, embrulho rosa e branco com laço e plaquinha da princesa Rapunzel.",
-    price: 4990,
+    price: 5490,
     category: "buques",
     image: "/images/buque-princesa-6.jpeg",
     maxChocolates: 2,
@@ -653,7 +615,7 @@ export const PRODUCTS: Product[] = [
     name: "Buquê Bailarina",
     description:
       "Buquê com flores e folhagem, embrulho temático com laço e bailarina decorativa.",
-    price: 4490,
+    price: 4990,
     category: "buques",
     image: "/images/buque-bailarina.jpeg",
     maxChocolates: 3,
@@ -668,7 +630,7 @@ export const PRODUCTS: Product[] = [
     name: "Buquê Colors",
     description:
       "Buquê com 5 rosas nacionais coloridas, baby breath e folhagem, embrulho temático com laço.",
-    price: 9990,
+    price: 12490,
     category: "buques",
     image: "/images/buque-5-rosas-coloridas.jpeg",
     maxChocolates: 6,
@@ -680,7 +642,7 @@ export const PRODUCTS: Product[] = [
     name: "Buquê Formatura",
     description:
       "Buquê temático de formatura com flores e folhagem, embrulho temático com laço.",
-    price: 6990,
+    price: 7990,
     category: "buques",
     image: "/images/buque-formatura.jpeg",
     maxChocolates: 5,
@@ -694,7 +656,7 @@ export const PRODUCTS: Product[] = [
     name: "Cartão Buquê",
     description:
       "Cartão em formato de buquê com mensagem, embrulho temático com laço.",
-    price: 5990,
+    price: 6490,
     category: "buques",
     image: "/images/buque-cartao.jpeg",
     hideBalao: true, // adicional: apenas plaquinha (sem balão e sem chocolate)
