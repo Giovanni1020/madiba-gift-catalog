@@ -123,10 +123,10 @@ function isoLocalDate(offsetDias: number): string {
   return `${d.getFullYear()}-${mm}-${dd}`;
 }
 
-// Antecedência mínima de 30min para o DIA DE HOJE: um horário cujo início esteja a
-// menos de 30min do agora não pode ser escolhido (ex.: às 10h, a janela "10h30 às 12h"
-// ainda vale; às 10h10, não). Em datas futuras não há corte por hora.
-const ANTECEDENCIA_MIN_MS = 30 * 60 * 1000;
+// Antecedência mínima de 1h para o DIA DE HOJE: um horário cujo início esteja a
+// menos de 1h do agora não pode ser escolhido (ex.: às 9h30, a janela "10h30 às 12h"
+// ainda vale; às 9h40, não). Em datas futuras não há corte por hora.
+const ANTECEDENCIA_MIN_MS = 60 * 60 * 1000;
 
 function horarioCedoDemais(dataIso: string, horario: string): boolean {
   if (dataIso !== isoLocalDate(0)) return false; // só corta quando a data é hoje
@@ -137,16 +137,10 @@ function horarioCedoDemais(dataIso: string, horario: string): boolean {
   return inicioSlot.getTime() - Date.now() < ANTECEDENCIA_MIN_MS;
 }
 
-// HOJE a loja só atende a partir das 16h: qualquer janela que comece antes disso
-// aparece na lista como "indisponível" quando a data escolhida é o dia de hoje.
-const PRIMEIRA_HORA_HOJE = 16;
-
-function horarioAntesDaAberturaDeHoje(dataIso: string, horario: string): boolean {
-  if (dataIso !== isoLocalDate(0)) return false; // só corta quando a data é hoje
-  const inicio = inicioEmMinutos(horario); // "16h30 às 18h" → 990
-  if (Number.isNaN(inicio)) return false;
-  return inicio < PRIMEIRA_HORA_HOJE * 60;
-}
+// Fechamentos pontuais (loja só abre à tarde num dia específico, etc.) NÃO entram
+// aqui como regra de "hoje": elas valem para uma data só e moram em
+// HORARIOS_INVALIDOS, com a data ISO. Uma regra amarrada ao "hoje" genérico volta
+// a valer todo dia e derruba a agenda inteira do mesmo dia (bug de 04/12/2026).
 
 // A janela 12h às 13h30 só é atendida aos sábados — em qualquer outro dia (ou sem
 // data escolhida) fica bloqueada. Parse de dia da semana igual ao isDomingo.
@@ -164,7 +158,7 @@ function horariosVisiveis(dataIso: string): string[] {
 }
 
 // Bloqueio efetivo = restrição predefinida da data OU antecedência mínima de hoje
-// OU janelas de hoje antes das 16h OU janela exclusiva de sábado. Ponto único de verdade, usado na lista e no
+// OU janela exclusiva de sábado. Ponto único de verdade, usado na lista e no
 // efeito que limpa a seleção.
 function horarioBloqueado(
   tipo: "entrega" | "retirada",
@@ -174,7 +168,6 @@ function horarioBloqueado(
   return (
     horarioInvalido(tipo, dataIso, horario) ||
     horarioCedoDemais(dataIso, horario) ||
-    horarioAntesDaAberturaDeHoje(dataIso, horario) ||
     horarioSoSabado(dataIso, horario)
   );
 }
