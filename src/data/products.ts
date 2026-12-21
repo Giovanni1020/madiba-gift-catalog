@@ -301,6 +301,7 @@ export const PRODUCTS: Product[] = [
     category: "buques",
     image: "/images/buque-3-rosas-cor-de-rosa.jpeg",
     maxChocolates: 3,
+    inStock: false,
     note: "Obs: pode haver pequenas variações de tonalidade. A embalagem/folhagem podem variar.",
   },
   {
@@ -375,10 +376,6 @@ export const PRODUCTS: Product[] = [
     category: "buques",
     image: "/images/buque-de-flores-do-campo.jpeg",
     maxChocolates: 5,
-    promo: {
-      price: 5990,
-      expiresAt: "2026-12-24",
-    },
   },
   {
     id: 59,
