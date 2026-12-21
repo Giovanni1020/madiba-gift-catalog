@@ -159,7 +159,7 @@ interface Props {
   prevProduct?: Product | null;
   nextProduct?: Product | null;
   onSelect?: (p: Product) => void;
-  index?: number; // posição na lista filtrada (0-based); -1/ausente esconde o contador
+  index?: number; // posição entre os disponíveis da lista filtrada (0-based); -1/ausente esconde o contador
   total?: number;
   onClose: () => void; // fecha sem mexer no histórico (após adicionar; o cart reusa o overlay)
   onDismiss: () => void; // descarta o overlay no "voltar"/X/fora/Esc
@@ -391,7 +391,7 @@ export default function ExtrasDialog({
   }, []);
 
   const handleAdd = () => {
-    if (!product) return;
+    if (!product || product.inStock === false) return;
     addBuque(product, extras, variant ?? undefined);
     onClose();
   };
@@ -467,6 +467,7 @@ export default function ExtrasDialog({
 
   if (!product) return null;
 
+  const inStock = product.inStock !== false;
   const extrasCost = extrasTotal(extras, product);
   const price = basePrice(product, variant); // preço-base da variante escolhida (ADR-0005)
   const media = baseImage(product, variant); // variante ou promoção podem trocar a mídia
@@ -994,8 +995,12 @@ export default function ExtrasDialog({
               {formatPrice(price + extrasCost)}
             </span>
           </div>
-          <button className="bed__add-btn" onClick={handleAdd}>
-            Adicionar ao carrinho
+          <button
+            className="bed__add-btn"
+            onClick={handleAdd}
+            disabled={!inStock}
+          >
+            {inStock ? "Adicionar ao carrinho" : "Esgotado"}
           </button>
         </div>
         </div>
