@@ -14,6 +14,7 @@ import Checkout from "./components/Checkout";
 import ConsentBanner from "./components/ConsentBanner";
 import MediaPreloader from "./components/MediaPreloader";
 import { useFilter } from "./hooks/useFilter";
+import { itemNavigation } from "./hooks/itemNavigation";
 import { useCheckoutForm } from "./hooks/useCheckoutForm";
 import { pushOverlayOnce, popOverlayOr } from "./overlayHistory";
 import "./App.css";
@@ -86,16 +87,8 @@ function CatalogPage() {
   }, [setOpenItemId]);
 
   // Navegação entre itens dentro do diálogo (ADR-0004): percorre a lista
-  // filtrada. Nas pontas o vizinho é null → a seta some (sem loop).
-  const visible = filter.filtered;
-  const extrasIndex = extrasProduct
-    ? visible.findIndex((p) => p.id === extrasProduct.id)
-    : -1;
-  const prevProduct = extrasIndex > 0 ? visible[extrasIndex - 1] : null;
-  const nextProduct =
-    extrasIndex >= 0 && extrasIndex < visible.length - 1
-      ? visible[extrasIndex + 1]
-      : null;
+  // filtrada, pulando esgotados. Nas pontas o vizinho é null → a seta some.
+  const nav = itemNavigation(filter.filtered, openItemId);
 
   if (view === "checkout") {
     return (
@@ -136,10 +129,10 @@ function CatalogPage() {
       <CartDrawer onCheckout={openCheckout} />
       <ExtrasDialog
         product={extrasProduct}
-        prevProduct={prevProduct}
-        nextProduct={nextProduct}
-        index={extrasIndex}
-        total={visible.length}
+        prevProduct={nav.prev}
+        nextProduct={nav.next}
+        index={nav.index}
+        total={nav.total}
         onSelect={selectProduct}
         onClose={() => setOpenItemId(null)}
         onDismiss={dismissExtras}

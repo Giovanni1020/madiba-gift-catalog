@@ -97,6 +97,14 @@ existe ([`BuqueExtrasDialog.tsx:149-161`](../../src/components/BuqueExtrasDialog
 - **A11y:** `aria-live` anuncia o novo produto; foco volta a um ponto estável (ex.: título)
   na troca.
 
+## Adendo — 2026-12-21: itens esgotados
+
+- **D2 ajustado:** setas, swipe e teclado percorrem a lista filtrada **pulando os esgotados**
+  (`inStock: false`); o contador "n / total" conta só os disponíveis.
+- Um esgotado ainda abre por link (`?item=<id>`): o diálogo mostra o produto com o botão
+  desabilitado ("Esgotado"), sem contador, e as setas levam aos disponíveis mais próximos.
+- Regra na função pura [`itemNavigation`](../../src/hooks/itemNavigation.ts).
+
 ## Revisão — 2026-08-25 ([ADR-0009](0009-migracao-nextjs.md))
 
 A migração mantém **toda a UX** decidida aqui e **substitui o mecanismo** que a sustenta.

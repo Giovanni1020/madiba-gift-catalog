@@ -829,7 +829,13 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .bed__add-btn:hover { background: var(--brand-pink-darker); }
+  .bed__add-btn:hover:not(:disabled) { background: var(--brand-pink-darker); }
+}
+
+.bed__add-btn:disabled {
+  background: var(--color-border-input);
+  color: var(--color-text);
+  cursor: not-allowed;
 }
 
 /* Aviso de exclusividade balão/plaquinha (cestas) */
