@@ -888,6 +888,7 @@ export const PRODUCTS: Product[] = [
     price: 8990,
     category: "cestas",
     image: "/images/box-mulher-incrivel.jpeg",
+    inStock: false,
     hidePlaquinha: true,
   },
   {
@@ -897,6 +898,7 @@ export const PRODUCTS: Product[] = [
     price: 7490,
     category: "cestas",
     image: "/images/box-com-carinho.jpeg",
+    inStock: false,
     exclusiveExtras: true,
     hideBalao: true,
   },
