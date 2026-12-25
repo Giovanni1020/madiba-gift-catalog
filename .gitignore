@@ -35,3 +35,9 @@ testem.log
 
 # Claude
 .claude/worktrees/
+.claude/settings.local.json
+
+# Saída efêmera de ferramenta de IA e anotação local de sessão (inclui laudos do /revisar-doc
+# e rascunhos de decisão da /entrega).
+.claude/*.local.md
+.handoffs/
