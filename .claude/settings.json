@@ -1,4 +1,16 @@
 {
+  "attribution": {
+    "commit": "",
+    "pr": "",
+    "sessionUrl": false
+  },
+  "env": {
+    "CLAUDE_CODE_SUBAGENT_MODEL": "sonnet",
+    "CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS": "5"
+  },
+  "worktree": {
+    "baseRef": "head"
+  },
   "permissions": {
     "allow": [
       "mcp__trello__get_active_board_info",
