@@ -1,8 +1,8 @@
 # Como trabalhamos — Madiba Gift Catalog
 
 > Este doc captura a **camada de comportamento** (o *como*). As decisões do projeto (o *quê*)
-> vivem em `escopo-v1.md` e nos ADRs. Em uma janela nova, este arquivo substitui o antigo
-> "prompt de handoff".
+> vivem no escopo da versão ativa (a indicada na linha de Status do [`README.md`](README.md)) e
+> nos ADRs. Em uma janela nova, este arquivo substitui o antigo "prompt de handoff".
 
 ## Papel do Claude
 
@@ -50,7 +50,8 @@ as decisões de design. Discussão primeiro, implementação depois.
 - **Numa sessão Claude Code (neste repo):** o modelo lê `docs/` direto. Basta dizer:
   *"Leia `docs/README.md` e os docs que ele indexa; atue conforme `docs/como-trabalhamos.md`."*
 - **Num chat avulso do Desktop (sem o repo):** anexar/colar os docs relevantes
-  (`README.md` + `escopo-v1.md` + ADRs), porque ali o modelo **não** enxerga o sistema de arquivos.
+  (`README.md` + escopo da versão ativa, indicado na linha de Status dele, + ADRs), porque ali o
+  modelo **não** enxerga o sistema de arquivos.
 
 Vantagem sobre o prompt fixo: os docs são a fonte de verdade e **não saem de sincronia** com
 as decisões — some o trabalho de manter um prompt à parte.
