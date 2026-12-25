@@ -49,6 +49,7 @@
 - Toda decisão de arquitetura nova → um **ADR numerado** em `adr/`, a partir do
   [modelo](adr/0000-template.md).
 - Este índice é **mantido atualizado** sempre que um doc é criado ou muda de propósito.
+- Ao abrir uma versão nova, atualize a linha de **Status** e a marca **(ativa)** do índice neste arquivo, e o escopo atual apontado no [`CLAUDE.md`](../CLAUDE.md).
 - **Toda mudança nasce numa branch** (`feat/…`, `fix/…`, `docs/…`) → PR para `main`.
   - **Durante a migração da v1.2**, o alvo do PR muda: os **itens 3–13 do escopo** fazem PR
     para a branch de integração `next`, e não para `main` — `main` precisa continuar sendo a
