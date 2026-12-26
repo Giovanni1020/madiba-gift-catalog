@@ -172,14 +172,14 @@ Não quebra o teto de uma URL, mas tira o site do chão e constrói o baseline.
 
 Os itens abaixo são o escopo fechado do [`escopo-v1.2.md`](escopo-v1.2.md), reproduzidos aqui
 **só como checklist de acompanhamento** — a especificação de cada um vive lá e no
-[ADR-0009](adr/0009-migracao-nextjs.md). Todos em 📋: decididos, nada executado.
+[ADR-0009](adr/0009-migracao-nextjs.md). Os em 📋 estão decididos, mas não executados.
 
 | # | Estado | Item |
 |---|---|---|
 | B1 | 📋 | **Smoke set E2E (Playwright): 5 fluxos**, escritos **contra o app CRA atual** — a prova de paridade da migração: **(1)** filtro → URL canônica; **(2)** abrir produto do catálogo filtrado → trocar de item 2× (swipe/setas) → "voltar" — **base CRA:** fecha o diálogo sem desfazer trocas (caso do adendo do [ADR-0009](adr/0009-migracao-nextjs.md)); **base Next:** as trocas são `replace`, e o "voltar" fecha o modal e volta ao catálogo; **(3)** **base CRA:** reload com `?item=` + filtro ativo reabre o diálogo navegando a lista filtrada; **base Next:** reload de `/produto/<slug>?categoria=…&ordem=…` mostra o produto em **modo página**, navegando a lista da query, e o **X** leva a `/<categoria>` (adendo 2, A/B); **(4)** carrinho → checkout → URL do `wa.me` correta; **(5)** banner LGPD recusado ⇒ nenhum script de terceiro. Zoom + "voltar" fica no QA de aparelho (B13) |
 | B2 | 📋 | Baseline de métricas: Lighthouse/PageSpeed em produção + Search Console (**= A0 deste plano**) |
-| B2a | 📋 | `slug` em todos os produtos, em `main`, antes do scaffold (**adendo 3: A**) |
-| B2b | 📋 | Data da promoção lida num ponto só, em `main`, antes do scaffold (**adendo 3: B**) |
+| B2a | ✅ | `slug` em todos os produtos, em `main`, antes do scaffold (**adendo 3: A**) |
+| B2b | ✅ | Data da promoção lida num ponto só, em `main`, antes do scaffold (**adendo 3: B**) |
 | B3 | 📋 | Scaffold Next.js App Router; `react-scripts` → Next; testes → Vitest |
 | B4 | 📋 | Lift-and-shift: paridade total com tudo `"use client"`, build verde, E2E verdes |
 | B5 | 📋 | `useFilter` → `useSearchParams` sob `<Suspense>` |
@@ -303,7 +303,7 @@ precisa de cliente. Padrão: card Server Component com o botão extraído para u
 | 8 | **Correções na base CRA** — F1, F6, F3 (âncoras do B1); F2 (+F4), F5; **F9 e F10** (hidratação — adendo 2, D). O card **#48**, que **continua aberto**, nasce já na forma **SSR-safe**. Ver a [entrega 0001](entregas/0001-correcoes-base-cra.md) | #71 a #75 | ✅ | ~3 h |
 | 9 | **Build de teste + travas** — `.env.test` **carregado pelo Playwright e injetado em `webServer.env`** (ver F8 nos achados) — não há script de build separado; bloqueio de rede, `page.clock` | #50/#41 | ⏳ | — |
 | 10 | B1 — smoke set (5 fluxos) | #41 | 📋 | meio dia a 1 dia |
-| 10a | B2a e B2b — `slug` e data da promoção, em `main`, antes do scaffold | a criar | 📋 | — |
+| 10a | B2a e B2b — `slug` e data da promoção, em `main`, antes do scaffold | [#80](https://trello.com/c/STw4ZoIU) | ✅ | — |
 | 11 | B3–B13 — a migração, na ordem do escopo | #63–#70 | 📋 | Ver [`escopo-v1.2.md`](escopo-v1.2.md) |
 | 12 | Conteúdo recorrente — páginas de ocasião (prioridade: **Dia das Mães, Dia dos Namorados, aniversário** — os picos de venda da loja) | — | ⏳ | Contínuo |
 
@@ -409,7 +409,7 @@ para o site inteiro**.
 - **Trilha A** (⏳, ~2,5 dias): tudo que não depende de framework **e sobrevive à migração**.
   Sete itens; três foram cortados de propósito por virarem retrabalho.
 - **Trilha B** (📋): a migração para Next.js — decidida no ADR-0009, recortada no
-  escopo-v1.2, **zero código escrito**. É o único item que muda a ordem de grandeza.
+  escopo-v1.2, **só os preparativos em `main` feitos (B2a e B2b); a migração em si ainda sem código**. É o único item que muda a ordem de grandeza.
 - O plano do canal irmão (Perfil da Empresa, com as 391 avaliações) está em
   [`google-canais.md`](google-canais.md) — e o maior retorno sobre esforço do projeto inteiro
   está lá, não aqui.

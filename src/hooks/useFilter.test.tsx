@@ -2,6 +2,7 @@ import { act } from "react";
 import { createRoot, Root } from "react-dom/client";
 import { test, expect, beforeEach, afterEach } from "@jest/globals";
 import FilterBar from "../components/FilterBar";
+import { HojeProvider } from "../context/HojeContext";
 import { PRODUCTS } from "../data/products";
 import { useFilter } from "./useFilter";
 
@@ -33,7 +34,13 @@ function Sonda() {
 
 function montarEm(query: string) {
   window.history.replaceState(null, "", `/${query}`);
-  act(() => root.render(<Sonda />));
+  act(() =>
+    root.render(
+      <HojeProvider>
+        <Sonda />
+      </HojeProvider>,
+    ),
+  );
 }
 
 const campoDeBusca = () =>

@@ -3,6 +3,7 @@ import { createRoot, Root } from "react-dom/client";
 import { test, expect, beforeEach, afterEach, jest } from "@jest/globals";
 import ProductGrid from "./ProductGrid";
 import { CartProvider } from "../context/CartContext";
+import { HojeProvider } from "../context/HojeContext";
 import type { Product } from "../data/products";
 
 // Sem isto o React avisa que o ambiente não suporta act(...).
@@ -15,6 +16,7 @@ const nada = () => {};
 const produto: Product = {
   id: 2,
   name: "Box for Lovers",
+  slug: "box-for-lovers",
   description: "",
   price: 18990,
   category: "cestas",
@@ -27,13 +29,15 @@ let root: Root;
 function montar(products: Product[], onClearFilters: () => void) {
   act(() => {
     root.render(
-      <CartProvider>
-        <ProductGrid
-          products={products}
-          onOpenExtras={nada}
-          onClearFilters={onClearFilters}
-        />
-      </CartProvider>,
+      <HojeProvider>
+        <CartProvider>
+          <ProductGrid
+            products={products}
+            onOpenExtras={nada}
+            onClearFilters={onClearFilters}
+          />
+        </CartProvider>
+      </HojeProvider>,
     );
   });
 }

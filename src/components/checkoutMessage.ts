@@ -38,12 +38,16 @@ export interface Pedido {
 
 // Sem emojis (clareza); linha em branco entre itens; lista TODOS os adicionais
 // (o atendente e o cliente precisam saber os itens exatos, incluindo chocolates).
-export function buildWhatsAppMessage(pedido: Pedido): string {
+// `hoje` é a mesma data que calculou `pedido.total` (useHoje, no Checkout).
+export function buildWhatsAppMessage(
+  pedido: Pedido,
+  hoje: string | null,
+): string {
   const blocos = pedido.itens.map((item) => {
     const ex = item.extras; // const local → narrowing persiste dentro do forEach
     const adicional = ex ? extrasTotal(ex, item.product) : 0;
     const linhaTotal =
-      item.quantity * (basePrice(item.product, item.variant) + adicional);
+      item.quantity * (basePrice(item.product, item.variant, hoje) + adicional);
 
     // Nome inclui a variante escolhida (ex.: "Buquê Girassol (4 girassóis)").
     const nome = item.variant

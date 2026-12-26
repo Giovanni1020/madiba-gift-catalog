@@ -1,4 +1,5 @@
 import { Product, activePromo, promoDaysLeft } from "../data/products";
+import { useHoje } from "../context/HojeContext";
 import "./PromoBanner.css";
 
 interface Props {
@@ -28,8 +29,9 @@ function prazoLabel(dias: number): string {
  * na URL, e a vitrine já traz esses itens no topo da ordenação.
  */
 export default function PromoBanner({ products }: Props) {
+  const hoje = useHoje();
   const emPromo = products
-    .map((product) => ({ product, promo: activePromo(product) }))
+    .map((product) => ({ product, promo: activePromo(product, hoje) }))
     .filter((p): p is { product: Product; promo: NonNullable<typeof p.promo> } =>
       p.promo !== null,
     );
@@ -38,7 +40,7 @@ export default function PromoBanner({ products }: Props) {
 
   // Menor prazo entre as promoções ativas: é o que realmente urge.
   const menorPrazo = Math.min(
-    ...emPromo.map(({ promo }) => promoDaysLeft(promo)),
+    ...emPromo.map(({ promo }) => promoDaysLeft(promo, hoje)),
   );
 
   if (emPromo.length === 1) {
@@ -53,7 +55,7 @@ export default function PromoBanner({ products }: Props) {
           </strong>
         </span>
         <span className="promo-banner__meta">
-          de {formatPrice(product.price)} · {prazoLabel(promoDaysLeft(promo))}
+          de {formatPrice(product.price)} · {prazoLabel(promoDaysLeft(promo, hoje))}
         </span>
       </aside>
     );
