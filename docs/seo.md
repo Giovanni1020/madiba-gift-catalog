@@ -409,7 +409,7 @@ para o site inteiro**.
 - **Trilha A** (⏳, ~2,5 dias): tudo que não depende de framework **e sobrevive à migração**.
   Sete itens; três foram cortados de propósito por virarem retrabalho.
 - **Trilha B** (📋): a migração para Next.js — decidida no ADR-0009, recortada no
-  escopo-v1.2, **zero código escrito**. É o único item que muda a ordem de grandeza.
+  escopo-v1.2, **só os preparativos em `main` feitos (B2a e B2b); a migração em si ainda sem código**. É o único item que muda a ordem de grandeza.
 - O plano do canal irmão (Perfil da Empresa, com as 391 avaliações) está em
   [`google-canais.md`](google-canais.md) — e o maior retorno sobre esforço do projeto inteiro
   está lá, não aqui.
