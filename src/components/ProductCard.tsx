@@ -87,7 +87,11 @@ export default function ProductCard({ product, onOpenExtras }: Props) {
     : {};
 
   return (
-    <article className={`card${!inStock ? " card--oos" : ""}`} {...interactiveProps}>
+    <article
+      className={`card${!inStock ? " card--oos" : ""}`}
+      data-testid="product-card"
+      {...interactiveProps}
+    >
       <div className="card__img-wrap">
         {imgError ? (
           <div className="card__img-placeholder" aria-hidden="true">

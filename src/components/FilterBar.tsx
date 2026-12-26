@@ -147,7 +147,7 @@ export default function FilterBar({
             <option value="price-desc">Maior preço</option>
             <option value="name">Nome A–Z</option>
           </select>
-          <span className="filterbar__count">
+          <span className="filterbar__count" data-testid="filtro-contagem">
             {total} {total !== 1 ? "itens" : "item"}
           </span>
         </div>
