@@ -80,7 +80,7 @@ do revisor no fim.
 
 | Área | Onde mora |
 |---|---|
-| Preço e promoção | `src/data/products.ts` |
+| Preço e promoção | `src/data/products.ts`, `src/context/HojeContext.tsx` |
 | Mensagem do pedido e checkout | `src/components/checkoutMessage.ts`, `src/hooks/useCheckoutForm.ts` |
 | Consentimento e rastreamento | `src/hooks/useConsent.ts`, `src/lib/analytics/` |
 | URL e histórico | `src/hooks/useFilter.ts`, `src/overlayHistory.ts` |
