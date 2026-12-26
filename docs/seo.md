@@ -172,7 +172,7 @@ Não quebra o teto de uma URL, mas tira o site do chão e constrói o baseline.
 
 Os itens abaixo são o escopo fechado do [`escopo-v1.2.md`](escopo-v1.2.md), reproduzidos aqui
 **só como checklist de acompanhamento** — a especificação de cada um vive lá e no
-[ADR-0009](adr/0009-migracao-nextjs.md). Todos em 📋: decididos, nada executado.
+[ADR-0009](adr/0009-migracao-nextjs.md). Os em 📋 estão decididos, mas não executados.
 
 | # | Estado | Item |
 |---|---|---|
