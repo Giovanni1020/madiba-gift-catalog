@@ -178,8 +178,8 @@ export function extrasTotal(extras: BuqueExtras, product: Product): number {
 // senão o total diverge quando há variantes.
 export function basePrice(
   product: Product,
-  variant?: ProductVariant | null,
-  today: string = todayISO(),
+  variant: ProductVariant | null | undefined,
+  today: string | null,
 ): number {
   return variant?.price ?? activePromo(product, today)?.price ?? product.price;
 }
@@ -189,8 +189,8 @@ export function basePrice(
 // aparece num lugar e não no outro — ou sobrevive ao fim da promoção.
 export function baseImage(
   product: Product,
-  variant?: ProductVariant | null,
-  today: string = todayISO(),
+  variant: ProductVariant | null | undefined,
+  today: string | null,
 ): string {
   return variant?.image ?? activePromo(product, today)?.image ?? product.image;
 }
@@ -198,7 +198,7 @@ export function baseImage(
 // Preço "a partir de" para o card: a menor variante, ou o próprio price quando não há.
 export function priceFrom(
   product: Product,
-  today: string = todayISO(),
+  today: string | null,
 ): number {
   if (!product.variants?.length)
     return activePromo(product, today)?.price ?? product.price;
@@ -206,12 +206,14 @@ export function priceFrom(
 }
 
 // ─── Promoções ───────────────────────────────────────────────────────────────
-// Funções PURAS: recebem o "hoje" como parâmetro (default só por conveniência
-// nos componentes). Datas em ISO `YYYY-MM-DD` comparam lexicograficamente, o
+// Funções PURAS: recebem o "hoje" SEMPRE de quem chama (nos componentes, de
+// useHoje()), sem valor padrão: quem mostra e quem cobra usam a mesma data
+// (ADR-0009, adendo 3, B). `null` = ainda sem data, e sem data não há promoção.
+// Datas em ISO `YYYY-MM-DD` comparam lexicograficamente, o
 // que dispensa parser e fuso horário.
 
 // "Hoje" no calendário LOCAL do visitante, em ISO. É o relógio do cliente, não
-// do servidor: o build é estático, então a promoção vira/cai no render.
+// do servidor. Só o HojeContext chama esta função; o resto do app usa useHoje().
 export function todayISO(now: Date = new Date()): string {
   const y = now.getFullYear();
   const m = String(now.getMonth() + 1).padStart(2, "0");
@@ -226,10 +228,10 @@ export function todayISO(now: Date = new Date()): string {
 // carrinho não aplica.
 export function activePromo(
   product: Product,
-  today: string = todayISO(),
+  today: string | null,
 ): ProductPromo | null {
   const { promo, variants } = product;
-  if (!promo || variants?.length) return null;
+  if (!today || !promo || variants?.length) return null;
   return today <= promo.expiresAt ? promo : null;
 }
 
@@ -237,8 +239,9 @@ export function activePromo(
 // Ambas as datas são lidas como UTC, então o horário de verão não desloca a conta.
 export function promoDaysLeft(
   promo: ProductPromo,
-  today: string = todayISO(),
+  today: string | null,
 ): number {
+  if (!today) return 0;
   const DIA_MS = 86_400_000;
   const fim = Date.parse(`${promo.expiresAt}T00:00:00Z`);
   const hoje = Date.parse(`${today}T00:00:00Z`);

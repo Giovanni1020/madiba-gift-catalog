@@ -9,6 +9,7 @@ import {
   promoDiscountPct,
 } from "../data/products";
 import { useCart } from "../context/CartContext";
+import { useHoje } from "../context/HojeContext";
 import "./ProductCard.css";
 
 interface Props {
@@ -34,6 +35,7 @@ function diasLabel(dias: number): string {
 export default function ProductCard({ product, onOpenExtras }: Props) {
   const [imgError, setImgError] = useState(false);
   const { addItem } = useCart();
+  const hoje = useHoje();
   const {
     name,
     description,
@@ -45,13 +47,13 @@ export default function ProductCard({ product, onOpenExtras }: Props) {
   } = product;
   // Com variantes, o card mostra "a partir de" + a menor variante (ADR-0005).
   const hasVariants = !!variants?.length;
-  const displayPrice = priceFrom(product);
+  const displayPrice = priceFrom(product, hoje);
   // Promoção ativa (ADR-0006): o selo substitui o "Popular" e o preço original
   // vira referência riscada. `displayPrice` já é o promocional.
-  const promo = activePromo(product);
-  const dias = promo ? promoDaysLeft(promo) : 0;
+  const promo = activePromo(product, hoje);
+  const dias = promo ? promoDaysLeft(promo, hoje) : 0;
   // A promoção pode trazer imagem própria, que volta à normal sozinha no fim.
-  const image = baseImage(product);
+  const image = baseImage(product, null, hoje);
 
   const handleAdd = () => {
     if (

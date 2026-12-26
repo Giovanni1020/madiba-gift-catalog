@@ -30,6 +30,14 @@ test("activePromo: vale até expiresAt, inclusive", () => {
   expect(activePromo(comPromo, "2026-11-01")).toBeNull();
 });
 
+test("sem data (null) não há promoção: preço e imagem do produto", () => {
+  expect(activePromo(comImagem, null)).toBeNull();
+  expect(basePrice(comImagem, null, null)).toBe(comImagem.price);
+  expect(priceFrom(comImagem, null)).toBe(comImagem.price);
+  expect(baseImage(comImagem, null, null)).toBe("/images/x.jpeg");
+  expect(promoDaysLeft(comImagem.promo!, null)).toBe(0);
+});
+
 test("activePromo: sem promo -> null", () => {
   expect(activePromo(base, "2026-10-23")).toBeNull();
 });

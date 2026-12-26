@@ -16,6 +16,7 @@ import {
   polaroidesPrice,
 } from "../data/products";
 import { useCart } from "../context/CartContext";
+import { useHoje } from "../context/HojeContext";
 import { track } from "../lib/analytics/metaPixel";
 import ImageLightbox from "./ImageLightbox";
 import "./ExtrasDialog.css";
@@ -199,6 +200,7 @@ export default function ExtrasDialog({
   onDismiss,
 }: Props) {
   const { addBuque } = useCart();
+  const hoje = useHoje();
   const [extras, setExtras] = useState<BuqueExtras>(EMPTY_EXTRAS);
   // Variante escolhida (ADR-0005): default na 1ª (menor). null quando o produto não tem.
   const [variant, setVariant] = useState<ProductVariant | null>(
@@ -277,6 +279,14 @@ export default function ExtrasDialog({
     return () => clearTimeout(t);
   }, [product?.id, isOpen]);
 
+  // A data chega ao ViewContent por ref, e não pelas dependências do efeito: a
+  // virada do dia com o diálogo aberto não é uma visualização nova, e o evento
+  // sairia de novo. O timer lê a data vigente na hora do disparo.
+  const hojeRef = useRef(hoje);
+  useEffect(() => {
+    hojeRef.current = hoje;
+  }, [hoje]);
+
   // ViewContent (funil): visualização do produto ao abrir/trocar o diálogo.
   // Debounce (ADR-0004): ao varrer itens rápido (setas/swipe), só dispara para
   // o item em que o usuário "assenta", evitando floodar a Meta.
@@ -288,7 +298,7 @@ export default function ExtrasDialog({
         content_name: product.name,
         content_type: "product",
         content_category: product.category,
-        value: product.price / 100,
+        value: basePrice(product, null, hojeRef.current) / 100,
         currency: "BRL",
       });
     }, 400);
@@ -469,8 +479,8 @@ export default function ExtrasDialog({
 
   const inStock = product.inStock !== false;
   const extrasCost = extrasTotal(extras, product);
-  const price = basePrice(product, variant); // preço-base da variante escolhida (ADR-0005)
-  const media = baseImage(product, variant); // variante ou promoção podem trocar a mídia
+  const price = basePrice(product, variant, hoje); // preço-base da variante escolhida (ADR-0005)
+  const media = baseImage(product, variant, hoje); // variante ou promoção podem trocar a mídia
   const showBalao = !product.hideBalao; // item que não oferece balão como adicional
   const showPlaquinha = !product.hidePlaquinha; // item que não oferece plaquinha como adicional
   const showCartao = !product.hideCartao; // item que não oferece cartão como adicional

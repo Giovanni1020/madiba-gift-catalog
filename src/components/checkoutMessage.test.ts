@@ -2,6 +2,9 @@ import { test, expect } from "@jest/globals";
 import { buildWhatsAppMessage, buildWhatsAppUrl } from "./checkoutMessage";
 import type { Product } from "../data/products";
 
+// Nenhum produto daqui tem promoção: a data só completa a assinatura.
+const HOJE = "2026-06-01";
+
 const buque: Product = {
   id: 4,
   name: "Buquê 5 Rosas Importadas",
@@ -43,7 +46,7 @@ test("separa itens e seções com linha em branco", () => {
       horario: "14h às 15h",
       endereco: { cidade: "Porto Alegre", rua: "Rua das Flores", numero: "123", bairro: "Centro", complemento: "Apto 42" },
     },
-  });
+  }, HOJE);
 
   // linha em branco ENTRE itens diferentes
   expect(msg).toContain("Ferrero Rocher x2\n\n- 1x Box for Lovers");
@@ -75,7 +78,7 @@ test("endereço sem complemento não acrescenta vírgula extra", () => {
       horario: "10h às 11h",
       endereco: { cidade: "Canoas", rua: "Av. Brasil", numero: "10", bairro: "Centro", complemento: "" },
     },
-  });
+  }, HOJE);
 
   expect(msg).toContain("Endereço: Av. Brasil, 10, Centro, Canoas\nDia: 05/06/2026\nHorário:");
 });
@@ -93,7 +96,7 @@ test("retirada não imprime endereço; buquê sem extras não imprime adicionais
     cliente: { nome: "João", telefone: "5133334444" },
     pagamento: "pix",
     entrega: { tipo: "retirada", data: "2026-06-12", horario: "15h às 16h" },
-  });
+  }, HOJE);
 
   expect(msg).not.toContain("Endereço:");
   expect(msg).not.toContain("+ ");
@@ -128,7 +131,7 @@ test("cartão em branco inclui a mensagem do cliente; pré-escrito só o marcado
     cliente: { nome: "Ana", telefone: "5133334444" },
     pagamento: "pix",
     entrega: { tipo: "retirada", data: "2026-06-12", horario: "15h às 16h" },
-  });
+  }, HOJE);
 
   expect(msg).toContain("+ Cartão em branco: Feliz aniversário!");
   expect(msg).toContain("+ Cartão pré-escrito");
@@ -153,7 +156,7 @@ test("cartão em branco sem texto cai no marcador sem dois-pontos", () => {
     cliente: { nome: "João", telefone: "5133334444" },
     pagamento: "pix",
     entrega: { tipo: "retirada", data: "2026-06-12", horario: "15h às 16h" },
-  });
+  }, HOJE);
 
   expect(msg).toContain("+ Cartão em branco");
   expect(msg).not.toContain("+ Cartão em branco:");
@@ -178,7 +181,7 @@ test("polaroides viram uma linha e entram no valor do item", () => {
     cliente: { nome: "Ana", telefone: "5133334444" },
     pagamento: "pix",
     entrega: { tipo: "retirada", data: "2026-06-12", horario: "15h às 16h" },
-  });
+  }, HOJE);
 
   expect(msg).toContain("+ Com polaroides");
   // 124,90 do buquê + 15,00 das polaroides (regex evita o espaço da moeda)

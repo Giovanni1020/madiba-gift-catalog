@@ -1,5 +1,6 @@
 import React, { useEffect } from "react";
 import { useCart } from "../context/CartContext";
+import { useHoje } from "../context/HojeContext";
 import {
   CHOCOLATE_OPTIONS,
   EXTRAS_PRICES,
@@ -26,6 +27,7 @@ export default function CartDrawer({ onCheckout }: { onCheckout: () => void }) {
     updateQuantity,
     clearCart,
   } = useCart();
+  const hoje = useHoje();
 
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
@@ -158,7 +160,7 @@ export default function CartDrawer({ onCheckout }: { onCheckout: () => void }) {
                 <li key={index} className="cart-item">
                   <div className="cart-item__img-wrap">
                     <img
-                      src={baseImage(product, variant)}
+                      src={baseImage(product, variant, hoje)}
                       alt={product.name}
                       className="cart-item__img"
                       onError={(e) => {
@@ -173,7 +175,7 @@ export default function CartDrawer({ onCheckout }: { onCheckout: () => void }) {
                       <p className="cart-item__variant">{variant.label}</p>
                     )}
                     <p className="cart-item__price">
-                      {formatPrice(basePrice(product, variant))}
+                      {formatPrice(basePrice(product, variant, hoje))}
                     </p>
 
                     {/* Extras sub-lines */}
