@@ -205,9 +205,15 @@ export default function Checkout({ form, onClose, onSent }: CheckoutProps) {
   // marcar o campo (borda vermelha) e mostrar a mensagem fixa abaixo dele.
   const dataEhDomingo = isDomingo(form.data);
 
-  // Janela de escolha do dia: de hoje até 30 dias à frente.
-  const [minData] = useState(() => isoLocalDate(0));
-  const [maxData] = useState(() => isoLocalDate(30));
+  // Janela de escolha do dia: de hoje até 30 dias à frente. Calculada só depois
+  // da montagem: num HTML pré-gerado, "hoje" seria o dia da build, e a hidratação
+  // não corrige atributo divergente (o min/max errado ficaria no campo).
+  const [minData, setMinData] = useState("");
+  const [maxData, setMaxData] = useState("");
+  useEffect(() => {
+    setMinData(isoLocalDate(0));
+    setMaxData(isoLocalDate(30));
+  }, []);
 
   // InitiateCheckout (funil): uma vez, ao entrar na tela de checkout.
   // Snapshot do total no momento da montagem (deps vazias de propósito).
@@ -274,7 +280,9 @@ export default function Checkout({ form, onClose, onSent }: CheckoutProps) {
       pagamento: r.pagamento,
     });
     const url = buildWhatsAppUrl(STORE_PHONE, msg);
-    window.open(url, "_blank");
+    // Sem noopener, a aba aberta poderia navegar o catálogo por window.opener.
+    // Com ele o retorno é sempre null: não dá pra saber daqui se a aba abriu.
+    window.open(url, "_blank", "noopener");
     // Lead (funil): fim do funil possível no site — a venda fecha no WhatsApp.
     track("Lead", {
       value: totalPrice / 100,
@@ -508,8 +516,8 @@ export default function Checkout({ form, onClose, onSent }: CheckoutProps) {
                 type="date"
                 className={`checkout__input${dataEhDomingo ? " is-invalid" : ""}`}
                 value={form.data}
-                min={minData}
-                max={maxData}
+                min={minData || undefined}
+                max={maxData || undefined}
                 aria-invalid={dataEhDomingo}
                 // A mensagem nativa de validação (data fora do intervalo) sai no
                 // idioma do navegador. Sobrescrevemos em PT-BR via onInvalid e
@@ -566,8 +574,8 @@ export default function Checkout({ form, onClose, onSent }: CheckoutProps) {
                 type="date"
                 className={`checkout__input${dataEhDomingo ? " is-invalid" : ""}`}
                 value={form.data}
-                min={minData}
-                max={maxData}
+                min={minData || undefined}
+                max={maxData || undefined}
                 aria-invalid={dataEhDomingo}
                 // A mensagem nativa de validação (data fora do intervalo) sai no
                 // idioma do navegador. Sobrescrevemos em PT-BR via onInvalid e
