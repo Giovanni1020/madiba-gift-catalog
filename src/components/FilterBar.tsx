@@ -13,6 +13,8 @@ interface Props {
   search: string;
   setSearch: (s: string) => void;
   total: number;
+  /** Alvo de foco depois de limpar os filtros pela grade vazia. */
+  countRef?: React.Ref<HTMLSpanElement>;
 }
 
 export default function FilterBar({
@@ -23,6 +25,7 @@ export default function FilterBar({
   search,
   setSearch,
   total,
+  countRef,
 }: Props) {
   // No mobile a barra começa compacta (só busca + seta); categorias e ordenação
   // ficam ocultas até o clique. No desktop o bloco é sempre visível (CSS).
@@ -127,7 +130,12 @@ export default function FilterBar({
             <option value="price-desc">Maior preço</option>
             <option value="name">Nome A–Z</option>
           </select>
-          <span className="filterbar__count" data-testid="filtro-contagem">
+          <span
+            ref={countRef}
+            tabIndex={-1} // recebe foco por código, sem entrar na ordem do Tab
+            className="filterbar__count"
+            data-testid="filtro-contagem"
+          >
             {total} {total !== 1 ? "itens" : "item"}
           </span>
         </div>

@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { CartProvider } from "./context/CartContext";
 import { ToastProvider } from "./context/ToastContext";
 import { PRODUCTS, Product } from "./data/products";
@@ -21,7 +22,7 @@ import "./App.css";
 
 function CatalogPage() {
   const filter = useFilter();
-  const { openItemId, setOpenItemId } = filter;
+  const { openItemId, setOpenItemId, clearFilters } = filter;
   // Produto aberto vem do estado espelhado na URL (ADR-0004): fonte única, sem
   // clobber com os filtros (o useFilter é o único escritor da URL — ADR-0001).
   const extrasProduct =
@@ -33,6 +34,18 @@ function CatalogPage() {
   const [view, setView] = useState<"catalogo" | "checkout">("catalogo");
   // Rascunho vive aqui (pai não desmonta) → sobrevive ao "Voltar".
   const checkoutForm = useCheckoutForm();
+
+  // "Ver todos os presentes" some junto com a grade vazia. Tirar o foco fecha o
+  // teclado do celular; levá-lo à contagem mantém a posição de quem usa Tab ou
+  // leitor de tela. No celular com "Filtros" recolhido a contagem está oculta e
+  // o focus() não faz nada: fica só o desfoque.
+  const countRef = useRef<HTMLSpanElement>(null);
+  const showAllProducts = useCallback(() => {
+    // flushSync: a contagem já precisa ter o total novo quando recebe o foco.
+    flushSync(clearFilters);
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+    countRef.current?.focus({ preventScroll: true });
+  }, [clearFilters]);
 
   const openCheckout = useCallback(() => {
     pushOverlayOnce(); // reusa a entrada de overlay do cart (não empilha)
@@ -114,6 +127,7 @@ function CatalogPage() {
             search={filter.search}
             setSearch={filter.setSearch}
             total={filter.total}
+            countRef={countRef}
           />
           {/* Catálogo inteiro, não a lista filtrada: o aviso não deve sumir
               porque o filtro atual esconde o item em promoção. */}
@@ -121,7 +135,7 @@ function CatalogPage() {
           <ProductGrid
             products={filter.filtered}
             onOpenExtras={openExtras}
-            onClearFilters={filter.clearFilters}
+            onClearFilters={showAllProducts}
           />
         </div>
       </main>
