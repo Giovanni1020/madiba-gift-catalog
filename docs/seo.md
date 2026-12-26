@@ -64,7 +64,7 @@ E o estado de navegação **não cria URL nova**:
 | O que o usuário navega | Como vive na URL | Para o Google |
 |---|---|---|
 | Produto aberto | `?item=<id>` via `replaceState` ([ADR-0004](adr/0004-navegacao-entre-itens-no-dialogo.md)) | Não é rota. Não é descoberta. |
-| Categoria / preço / ordem / busca | `?categoria=`, `?preco=`, `?ordem=`, `?busca=` ([ADR-0001](adr/0001-filtros-na-url.md)) | Idem. |
+| Categoria / ordem / busca | `?categoria=`, `?ordem=`, `?q=` ([ADR-0001](adr/0001-filtros-na-url.md)) | Idem. |
 | Checkout | View em estado de componente ([`App.tsx:29`](../src/App.tsx#L29)) | Inexistente. |
 
 **Resultado medido:** os **39 produtos** de [`products.ts`](../src/data/products.ts)
@@ -274,7 +274,9 @@ precisa de cliente. Padrão: card Server Component com o botão extraído para u
    mapeados: [`useFilter.ts:33`](../src/hooks/useFilter.ts) (quebra a build),
    [`useConsent.ts:21`](../src/hooks/useConsent.ts) (banner pisca — F9) e
    [`Checkout.tsx:147-148`](../src/components/Checkout.tsx) (`min`/`max` presos no dia da
-   build — F10). Ver [`achados-pre-migracao.md`](achados-pre-migracao.md).
+   build — F10). Os dois últimos já foram corrigidos na base CRA
+   ([entrega 0001](entregas/0001-correcoes-base-cra.md)); falta o `useFilter.ts` (card #64).
+   Ver [`achados-pre-migracao.md`](achados-pre-migracao.md).
 
 ---
 
@@ -296,7 +298,7 @@ precisa de cliente. Padrão: card Server Component com o botão extraído para u
 | 5 | A9 — Seções "sobre" e "entrega" | #60 | ⏳ | 1 dia |
 | 6 | A4 — JSON-LD `Florist` | #61 | ⏳ | 2 h |
 | 7 | A8 — Headings + `alt` | #62 | ⏳ | 2 h |
-| 8 | **Correções na base CRA** — F1, F6, F3 (âncoras do B1); F2 (+F4), F5; **F9 e F10** (hidratação — adendo 2, D). O card **#48** nasce já na forma **SSR-safe** | a criar | ⏳ | ~3 h |
+| 8 | **Correções na base CRA** — F1, F6, F3 (âncoras do B1); F2 (+F4), F5; **F9 e F10** (hidratação — adendo 2, D). O card **#48**, que **continua aberto**, nasce já na forma **SSR-safe**. Ver a [entrega 0001](entregas/0001-correcoes-base-cra.md) | #71 a #75 | ✅ | ~3 h |
 | 9 | **Build de teste + travas** — `.env.test` **carregado pelo Playwright e injetado em `webServer.env`** (ver F8 nos achados) — não há script de build separado; bloqueio de rede, `page.clock` | #50/#41 | ⏳ | — |
 | 10 | B1 — smoke set (5 fluxos) | #41 | 📋 | meio dia a 1 dia |
 | 11 | B3–B13 — a migração, na ordem do escopo | #63–#70 | 📋 | Ver [`escopo-v1.2.md`](escopo-v1.2.md) |

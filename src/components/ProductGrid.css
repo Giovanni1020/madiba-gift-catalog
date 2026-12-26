@@ -15,14 +15,42 @@
   grid-column: 1 / -1;
   text-align: center;
   padding: 4rem 2rem;
-  color: #aaa;
+  color: #555; /* contraste 7:1 no creme */
   font-size: 0.9375rem;
 }
 
 .grid__empty-hint {
   font-size: 0.8125rem;
-  color: #ccc;
+  color: #666; /* contraste 5,4:1 no creme */
   margin-top: 6px;
+}
+
+.grid__empty-btn {
+  min-height: 44px; /* alvo de toque */
+  max-width: 100%;
+  margin-top: 1rem;
+  padding: 10px 20px;
+  border: 1px solid var(--brand-pink-dark);
+  border-radius: 22px;
+  background: var(--brand-pink-dark);
+  color: var(--color-surface);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+/* Hover só em ponteiro real (mouse) — evita o estado "grudado" no toque. */
+@media (hover: hover) and (pointer: fine) {
+  .grid__empty-btn:hover {
+    background: var(--brand-pink-darker);
+    border-color: var(--brand-pink-darker);
+  }
+}
+
+.grid__empty-btn:focus-visible {
+  outline: 2px solid var(--brand-pink-dark);
+  outline-offset: 2px;
 }
 
 @media (max-width: 480px) {

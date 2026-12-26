@@ -109,8 +109,6 @@ function CatalogPage() {
           <FilterBar
             category={filter.category as any}
             setCategory={filter.setCategory}
-            priceRange={filter.priceRange}
-            setPriceRange={filter.setPriceRange}
             sortOrder={filter.sortOrder}
             setSortOrder={filter.setSortOrder}
             search={filter.search}
@@ -120,7 +118,11 @@ function CatalogPage() {
           {/* Catálogo inteiro, não a lista filtrada: o aviso não deve sumir
               porque o filtro atual esconde o item em promoção. */}
           <PromoBanner products={PRODUCTS} />
-          <ProductGrid products={filter.filtered} onOpenExtras={openExtras} />
+          <ProductGrid
+            products={filter.filtered}
+            onOpenExtras={openExtras}
+            onClearFilters={filter.clearFilters}
+          />
         </div>
       </main>
 

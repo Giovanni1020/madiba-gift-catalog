@@ -1,18 +1,15 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { PRODUCTS, Product, activePromo, priceFrom, todayISO } from "../data/products";
-import { parseFilters, parseOpenItem, serializeFilters } from "./filterParams";
-import type { Filters, PriceRange, SortOrder } from "./filterParams";
+import {
+  DEFAULT_FILTERS,
+  parseFilters,
+  parseOpenItem,
+  serializeFilters,
+} from "./filterParams";
+import type { Filters, SortOrder } from "./filterParams";
 
 // Re-export para consumidores existentes (ex.: FilterBar) não mudarem o import.
-export type { PriceRange, SortOrder } from "./filterParams";
-
-function matchesPrice(price: number, range: PriceRange): boolean {
-  const dollars = price / 100;
-  if (range === "low") return dollars < 30;
-  if (range === "mid") return dollars >= 30 && dollars <= 60;
-  if (range === "high") return dollars > 60;
-  return true;
-}
+export type { SortOrder } from "./filterParams";
 
 // Prioridade na vitrine: promoção ativa > "Popular" > resto.
 function rank(product: Product, today: string): number {
@@ -67,10 +64,6 @@ export function useFilter() {
     (category: Filters["category"]) => setFilters((f) => ({ ...f, category })),
     [],
   );
-  const setPriceRange = useCallback(
-    (priceRange: PriceRange) => setFilters((f) => ({ ...f, priceRange })),
-    [],
-  );
   const setSortOrder = useCallback(
     (sortOrder: SortOrder) => setFilters((f) => ({ ...f, sortOrder })),
     [],
@@ -79,6 +72,9 @@ export function useFilter() {
     (search: string) => setFilters((f) => ({ ...f, search })),
     [],
   );
+  // Volta busca, categoria e ordenação ao padrão. O produto aberto (openItemId)
+  // é outro estado e fica como está.
+  const clearFilters = useCallback(() => setFilters(DEFAULT_FILTERS), []);
 
   const filtered = useMemo(() => {
     const query = filters.search.trim().toLowerCase();
@@ -88,7 +84,6 @@ export function useFilter() {
     const result = PRODUCTS.filter((p) => {
       if (filters.category !== "todos" && p.category !== filters.category)
         return false;
-      if (!matchesPrice(priceFrom(p, today), filters.priceRange)) return false;
       if (
         query &&
         !p.name.toLowerCase().includes(query) &&
@@ -105,12 +100,11 @@ export function useFilter() {
     // state (vindo do objeto filters)
     category: filters.category,
     setCategory,
-    priceRange: filters.priceRange,
-    setPriceRange,
     sortOrder: filters.sortOrder,
     setSortOrder,
     search: filters.search,
     setSearch,
+    clearFilters,
     // estado do diálogo espelhado na URL (ADR-0004)
     openItemId,
     setOpenItemId,

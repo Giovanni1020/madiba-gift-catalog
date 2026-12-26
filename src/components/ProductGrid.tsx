@@ -8,14 +8,26 @@ import "./ProductGrid.css";
 interface Props {
   products: Product[];
   onOpenExtras: (product: Product) => void;
+  onClearFilters: () => void;
 }
 
-export default function ProductGrid({ products, onOpenExtras }: Props) {
+export default function ProductGrid({
+  products,
+  onOpenExtras,
+  onClearFilters,
+}: Props) {
   if (products.length === 0) {
     return (
       <div className="grid__empty">
         <p>Nenhum presente encontrado para esses filtros.</p>
-        <p className="grid__empty-hint">Tente ajustar a categoria ou o preço.</p>
+        <p className="grid__empty-hint">Tente outra busca ou mude a categoria.</p>
+        <button
+          type="button"
+          className="grid__empty-btn"
+          onClick={onClearFilters}
+        >
+          Ver todos os presentes
+        </button>
       </div>
     );
   }
