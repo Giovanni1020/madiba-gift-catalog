@@ -55,6 +55,7 @@ export default function CartDrawer({ onCheckout }: { onCheckout: () => void }) {
         role="dialog"
         aria-modal="true"
         aria-label="Carrinho de compras"
+        aria-hidden={!isOpen}
       >
         <div className="cart-drawer__header">
           <h2 className="cart-drawer__title">Carrinho</h2>
