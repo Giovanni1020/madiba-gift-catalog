@@ -79,6 +79,10 @@ Estado vazio:
 
 O botão tem pelo menos 44 px de altura, usa as cores que o site já tem e não estoura a tela em 360 px.
 
+_Acréscimo, com o PR já aberto (decisão respondida em 2026-12-25,
+[card](https://trello.com/c/4y5Dxudi)):_ os textos do estado vazio escurecem, para dar para ler sobre o
+fundo creme. Título em `#555` e dica em `#666`, cinzas que o site já usa, os dois acima de 4,5:1.
+
 **Item 6.**
 
 - **ADR-0001:** o texto original fica como está. Entra no fim
@@ -152,7 +156,11 @@ Nada foi conferido em navegador: isso é o "Como testar" do PR.
 **Revisor (Opus), 1ª rodada, automática: APROVADO.** Uma melhoria, já corrigida: a `seo.md` ainda
 citava `?preco=` e `?busca=` (o certo é `?q=`) e tratava F9 e F10 como armadilhas abertas.
 
+**Revisor (Opus), 2ª rodada, a pedido: APROVADO**, sem nada a corrigir e com uma decisão nova.
+
+**Decisão respondida:** os textos da busca sem resultado escureceram (acréscimo do item 5).
+
 **Decisões pendentes**, cada uma com card próprio, linkado no PR:
 
-- Escurecer os textos da tela de busca sem resultado?
+- Escurecer um pouco o rosa dos botões com texto branco, no site todo?
 - Depois de "Ver todos os presentes", o foco do teclado deve ir para a contagem de itens?
