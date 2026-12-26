@@ -20,20 +20,22 @@ Trilha A** da [`seo.md`](seo.md) — os dois esquemas colidiam (o `A2` da `seo.m
 
 | # | Achado | Tipo | Bloqueia o #41? | Card |
 |---|---|---|---|---|
-| F1 | Carrinho fechado continua acessível a leitor de tela e ao `Tab` | Bug de a11y | **Sim** — fluxo (4) | a criar |
-| F2 | Filtro de preço sem UI, com toda a máquina viva | Superfície morta | Não | a criar |
-| F3 | `aria-label` do card descreve ação que o clique nem sempre executa | A11y / fragilidade | Não | a criar |
-| F4 | Estado vazio cita filtro que o usuário não tem | Cópia errada | Não | **absorvido pelo F2** |
-| F5 | `window.open` do WhatsApp sem `noopener` | Segurança (menor) | Não | a criar |
-| F6 | Contagem "N itens" não tem âncora acessível | Testabilidade | **Sim** — fluxo (1) | a criar |
+| F1 | Carrinho fechado continua acessível a leitor de tela e ao `Tab` | Bug de a11y | **Sim** — fluxo (4) | #71 · resolvido na [entrega 0001](entregas/0001-correcoes-base-cra.md) |
+| F2 | Filtro de preço sem UI, com toda a máquina viva | Superfície morta | Não | #74 · resolvido na [entrega 0001](entregas/0001-correcoes-base-cra.md) |
+| F3 | `aria-label` do card descreve ação que o clique nem sempre executa | A11y / fragilidade | Não | #73 · resolvido na [entrega 0001](entregas/0001-correcoes-base-cra.md) |
+| F4 | Estado vazio cita filtro que o usuário não tem | Cópia errada | Não | #74 (**absorvido pelo F2**) · resolvido na [entrega 0001](entregas/0001-correcoes-base-cra.md) |
+| F5 | `window.open` do WhatsApp sem `noopener` | Segurança (menor) | Não | #75 · resolvido na [entrega 0001](entregas/0001-correcoes-base-cra.md) |
+| F6 | Contagem "N itens" não tem âncora acessível | Testabilidade | **Sim** — fluxo (1) | #72 · resolvido na [entrega 0001](entregas/0001-correcoes-base-cra.md) |
 | F7 | `ExtrasDialog` sobrescreve `window.history.state` | Risco de migração | Não | **sem ação** — ADR-0009 D6 |
 | F8 | `.env.local` com tokens reais seria disparado pelos E2E | Risco operacional | **Sim** — fluxo (5) | verificar #50/#41 |
-| F9 | `useConsent` lê `localStorage` no initializer (hidratação) | Risco de migração | Não | bloco do item 8 |
-| F10 | `Checkout` calcula `minData`/`maxData` no initializer | **Bug latente sob SSG** | Não | bloco do item 8 |
+| F9 | `useConsent` lê `localStorage` no initializer (hidratação) | Risco de migração | Não | bloco do item 8 · resolvido na [entrega 0001](entregas/0001-correcoes-base-cra.md) |
+| F10 | `Checkout` calcula `minData`/`maxData` no initializer | **Bug latente sob SSG** | Não | bloco do item 8 · resolvido na [entrega 0001](entregas/0001-correcoes-base-cra.md) |
 
 ---
 
 ## F1 — O carrinho fechado continua acessível
+
+> ✅ **Resolvido na [entrega 0001](entregas/0001-correcoes-base-cra.md).** O relato abaixo é o do achado, como foi lido.
 
 **Onde:** [`CartDrawer.tsx:47-52`](../src/components/CartDrawer.tsx) · [`CartDrawer.css:19-37`](../src/components/CartDrawer.css)
 
@@ -65,6 +67,8 @@ partir do catálogo — ~10 segundos.
 
 ## F2 — Filtro de preço: sem UI, com toda a máquina viva
 
+> ✅ **Resolvido na [entrega 0001](entregas/0001-correcoes-base-cra.md).** O relato abaixo é o do achado, como foi lido.
+
 **Onde:** [`FilterBar.tsx:117-129`](../src/components/FilterBar.tsx) (JSX comentado) ·
 [`filterParams.ts`](../src/hooks/filterParams.ts) (`PRICE_TO_URL`, `URL_TO_PRICE`, `PriceRange`) ·
 [`useFilter.ts:10-16`](../src/hooks/useFilter.ts) (`matchesPrice`), `:66` (`setPriceRange`) ·
@@ -89,6 +93,8 @@ mínima real.
 
 ## F3 — O `aria-label` do card descreve uma ação que nem sempre acontece
 
+> ✅ **Resolvido na [entrega 0001](entregas/0001-correcoes-base-cra.md).** O relato abaixo é o do achado, como foi lido.
+
 **Onde:** [`ProductCard.tsx:64`](../src/components/ProductCard.tsx) e `:115` · lógica em `:34-44`
 
 O `<article>` vira `role="button"` com `aria-label="<nome> — adicionar ao carrinho"`, mas
@@ -105,6 +111,8 @@ suíte inteira. Entregável: `data-testid="product-card"`, com o roteiro localiz
 no `<h3>`. **Corrigir o rótulo não faz parte** — é decisão de UX à parte.
 
 ## F4 — Estado vazio cita filtro que não existe
+
+> ✅ **Resolvido na [entrega 0001](entregas/0001-correcoes-base-cra.md).** O relato abaixo é o do achado, como foi lido.
 
 **Onde:** [`ProductGrid.tsx:18`](../src/components/ProductGrid.tsx) — *"Tente ajustar a
 categoria ou o preço."*
@@ -128,6 +136,8 @@ trata rota inexistente nativamente"*. Nativamente ele trata; a página alguém t
 
 ## F5 — `window.open` do WhatsApp sem `noopener`
 
+> ✅ **Resolvido na [entrega 0001](entregas/0001-correcoes-base-cra.md).** O relato abaixo é o do achado, como foi lido.
+
 **Onde:** [`Checkout.tsx:215`](../src/components/Checkout.tsx) — `window.open(url, "_blank")`
 
 Sem `noopener`, a aba aberta recebe `window.opener` de volta para o catálogo e pode navegá-lo
@@ -142,6 +152,8 @@ a chamada passar a devolver `null` não quebra nada — e libera o stub do fluxo
 `null`.
 
 ## F6 — A contagem de itens não tem âncora acessível
+
+> ✅ **Resolvido na [entrega 0001](entregas/0001-correcoes-base-cra.md).** O relato abaixo é o do achado, como foi lido.
 
 **Onde:** [`FilterBar.tsx:143`](../src/components/FilterBar.tsx) —
 `<span className="filterbar__count">{total} …</span>`, sem `role`, `aria-label` nem `id`.
@@ -216,6 +228,8 @@ forma SSR-safe** — estado inicial vazio, semeado em efeito — pela regra do
 
 ## F9 — `useConsent` lê `localStorage` no initializer
 
+> ✅ **Resolvido na [entrega 0001](entregas/0001-correcoes-base-cra.md).** O relato abaixo é o do achado, como foi lido.
+
 **Onde:** [`useConsent.ts:21`](../src/hooks/useConsent.ts)
 
 O estado do consentimento é inicializado lendo `localStorage` no *initializer* do `useState`.
@@ -233,6 +247,8 @@ A correção é **inofensiva no CRA** — no navegador o efeito roda antes da pr
 renderiza quando o estado já foi semeado.
 
 ## F10 — `Checkout` calcula `minData`/`maxData` no initializer
+
+> ✅ **Resolvido na [entrega 0001](entregas/0001-correcoes-base-cra.md).** O relato abaixo é o do achado, como foi lido.
 
 **Onde:** [`Checkout.tsx:147-148`](../src/components/Checkout.tsx)
 
@@ -295,7 +311,7 @@ Contexto de execução, não achados:
    vezes. Vale para a Trilha A, para este bloco e para o card **#48** (persistência do carrinho).
 10. **Branch de integração `next`** (2026-09-16). A base Next vive numa branch de vida longa
     `next`, criada de `main` no scaffold (#63); os itens 3–13 do escopo fazem PR para ela.
-    `main` continua CRA e continua sendo a base de hotfix, então **este bloco (F1–F8), a
+    `main` continua CRA e continua sendo a base de hotfix, então **este bloco (F1–F10), a
     Trilha A e o #48 seguem fazendo PR para `main`** — o que confirma a decisão 9 acima e a
     torna operacional. Regras completas em
     [`branches-e-deploy.md`](branches-e-deploy.md#branch-de-integração-durante-a-migração-v12).

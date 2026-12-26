@@ -66,7 +66,7 @@ viraria Next e **nenhum hotfix teria mais por onde passar**. O comando
 - Os **itens 3 a 13** do escopo (B3–B13) nascem em branches de trabalho normais
   (`feat/…`, `fix/…`) e fazem **PR para `next`**, não para `main`.
 - Os **itens 1 e 2** (smoke set E2E e baseline) e **todo o trabalho pré-scaffold**
-  (Trilha A da [seo.md](seo.md), achados F1–F8 de
+  (Trilha A da [seo.md](seo.md), achados F1–F10 de
   [achados-pre-migracao.md](achados-pre-migracao.md), card #48) continuam fazendo **PR para
   `main`** — são mudanças na base CRA.
 - **`main` continua CRA** e continua sendo a base de hotfix: `fix/…` → `main` →

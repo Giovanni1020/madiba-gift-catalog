@@ -296,7 +296,7 @@ precisa de cliente. Padrão: card Server Component com o botão extraído para u
 | 5 | A9 — Seções "sobre" e "entrega" | #60 | ⏳ | 1 dia |
 | 6 | A4 — JSON-LD `Florist` | #61 | ⏳ | 2 h |
 | 7 | A8 — Headings + `alt` | #62 | ⏳ | 2 h |
-| 8 | **Correções na base CRA** — F1, F6, F3 (âncoras do B1); F2 (+F4), F5; **F9 e F10** (hidratação — adendo 2, D). O card **#48** nasce já na forma **SSR-safe** | a criar | ⏳ | ~3 h |
+| 8 | **Correções na base CRA** — F1, F6, F3 (âncoras do B1); F2 (+F4), F5; **F9 e F10** (hidratação — adendo 2, D). O card **#48**, que **continua aberto**, nasce já na forma **SSR-safe**. Ver a [entrega 0001](entregas/0001-correcoes-base-cra.md) | #71 a #75 | ✅ | ~3 h |
 | 9 | **Build de teste + travas** — `.env.test` **carregado pelo Playwright e injetado em `webServer.env`** (ver F8 nos achados) — não há script de build separado; bloqueio de rede, `page.clock` | #50/#41 | ⏳ | — |
 | 10 | B1 — smoke set (5 fluxos) | #41 | 📋 | meio dia a 1 dia |
 | 11 | B3–B13 — a migração, na ordem do escopo | #63–#70 | 📋 | Ver [`escopo-v1.2.md`](escopo-v1.2.md) |

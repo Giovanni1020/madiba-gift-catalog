@@ -113,3 +113,14 @@ Next em vez de uma lib. Ver ADR-0009, D3/D4.
 
 **Exceção registrada em 2026-09-16** ([ADR-0009](0009-migracao-nextjs.md), adendo 2, B): na URL
 de produto, `categoria` segue na query como **contexto de navegação**.
+
+## Adendo — 2026-12-25: filtro de preço removido
+
+`?preco=` deixou de existir ([entrega 0001](../entregas/0001-correcoes-base-cra.md)). O `<select>`
+de preço estava comentado e nenhum cliente produzia essa URL pela interface. Um link antigo com
+`?preco=` abre o catálogo sem esse filtro: o parâmetro é desconhecido e sai da URL na
+auto-limpeza.
+
+Isto ajusta os tokens das "Notas de implementação" e da revisão de 2026-08-25, e vale também onde o
+[ADR-0009](0009-migracao-nextjs.md) cita `?preco=`. A query viva passa a ser `categoria`, `ordem`,
+`q` e `item`.
