@@ -64,7 +64,7 @@ E o estado de navegação **não cria URL nova**:
 | O que o usuário navega | Como vive na URL | Para o Google |
 |---|---|---|
 | Produto aberto | `?item=<id>` via `replaceState` ([ADR-0004](adr/0004-navegacao-entre-itens-no-dialogo.md)) | Não é rota. Não é descoberta. |
-| Categoria / preço / ordem / busca | `?categoria=`, `?preco=`, `?ordem=`, `?busca=` ([ADR-0001](adr/0001-filtros-na-url.md)) | Idem. |
+| Categoria / ordem / busca | `?categoria=`, `?ordem=`, `?q=` ([ADR-0001](adr/0001-filtros-na-url.md)) | Idem. |
 | Checkout | View em estado de componente ([`App.tsx:29`](../src/App.tsx#L29)) | Inexistente. |
 
 **Resultado medido:** os **39 produtos** de [`products.ts`](../src/data/products.ts)
@@ -274,7 +274,9 @@ precisa de cliente. Padrão: card Server Component com o botão extraído para u
    mapeados: [`useFilter.ts:33`](../src/hooks/useFilter.ts) (quebra a build),
    [`useConsent.ts:21`](../src/hooks/useConsent.ts) (banner pisca — F9) e
    [`Checkout.tsx:147-148`](../src/components/Checkout.tsx) (`min`/`max` presos no dia da
-   build — F10). Ver [`achados-pre-migracao.md`](achados-pre-migracao.md).
+   build — F10). Os dois últimos já foram corrigidos na base CRA
+   ([entrega 0001](entregas/0001-correcoes-base-cra.md)); falta o `useFilter.ts` (card #64).
+   Ver [`achados-pre-migracao.md`](achados-pre-migracao.md).
 
 ---
 
