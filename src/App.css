@@ -1,7 +1,7 @@
 :root {
   /* ── Brand palette (extracted from madibaIcon.png) ── */
   --brand-pink:        #EA75AA;  /* hot pink do logo */
-  --brand-pink-dark:   #C55088;  /* fundo com texto branco — contraste AA */
+  --brand-pink-dark:   #C24883;  /* fundo com texto branco — contraste AA (4,6:1) */
   --brand-pink-darker: #AF4577;  /* hover de CTA rosa sólido */
   --brand-pink-soft:   #FDE8F3;  /* hover areas, tints */
   --brand-green:       #96B487;  /* sage green do logo */
