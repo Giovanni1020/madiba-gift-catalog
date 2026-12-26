@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { CATEGORY_LABELS, Category } from "../data/products";
-import { PriceRange, SortOrder } from "../hooks/useFilter";
+import { SortOrder } from "../hooks/useFilter";
 import "./FilterBar.css";
 
 const CATEGORIES: Array<Category | "todos"> = ["todos", "buques", "buques-cetim", "cestas", "doces", "misc"];
@@ -8,8 +8,6 @@ const CATEGORIES: Array<Category | "todos"> = ["todos", "buques", "buques-cetim"
 interface Props {
   category: Category | "todos";
   setCategory: (c: Category | "todos") => void;
-  priceRange: PriceRange;
-  setPriceRange: (p: PriceRange) => void;
   sortOrder: SortOrder;
   setSortOrder: (s: SortOrder) => void;
   search: string;
@@ -20,8 +18,6 @@ interface Props {
 export default function FilterBar({
   category,
   setCategory,
-  priceRange,
-  setPriceRange,
   sortOrder,
   setSortOrder,
   search,
@@ -117,22 +113,6 @@ export default function FilterBar({
         </div>
 
         <div className="filterbar__controls">
-          {/*<label className="filterbar__label" htmlFor="price-filter">
-            Preço
-          </label>
-
-          <select
-            id="price-filter"
-            className="filterbar__select"
-            value={priceRange}
-            onChange={(e) => setPriceRange(e.target.value as PriceRange)}
-          >
-            <option value="all">Qualquer</option>
-            <option value="low">Até R$30</option>
-            <option value="mid">R$30 – R$60</option>
-            <option value="high">Acima de R$60</option>
-          </select>*/}
-
           <label className="filterbar__label" htmlFor="sort-order">
             Ordenar
           </label>

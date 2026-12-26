@@ -11,20 +11,15 @@ test("parse: query vazia -> defaults", () => {
 });
 
 test("parse: tokens PT -> valores internos", () => {
-  expect(
-    parseFilters("?categoria=buques&preco=alto&ordem=menor-preco&q=rosas"),
-  ).toEqual({
+  expect(parseFilters("?categoria=buques&ordem=menor-preco&q=rosas")).toEqual({
     category: "buques",
-    priceRange: "high",
     sortOrder: "price-asc",
     search: "rosas",
   });
 });
 
 test("parse: valores inválidos caem no default (validação defensiva)", () => {
-  expect(parseFilters("?categoria=banana&preco=xyz&ordem=hack")).toEqual(
-    DEFAULT_FILTERS,
-  );
+  expect(parseFilters("?categoria=banana&ordem=hack")).toEqual(DEFAULT_FILTERS);
 });
 
 test("serialize: omite defaults -> string vazia", () => {
@@ -35,18 +30,25 @@ test("serialize: usa tokens PT, faz trim do q e prefixa ?", () => {
   expect(
     serializeFilters({
       category: "cestas",
-      priceRange: "mid",
       sortOrder: "name",
       search: "  amor ",
     }),
-  ).toBe("?categoria=cestas&preco=medio&ordem=nome&q=amor");
+  ).toBe("?categoria=cestas&ordem=nome&q=amor");
 });
 
 test("round-trip: serialize(parse(x)) é canônico e idempotente (base da auto-limpeza)", () => {
-  const sujo = "?categoria=banana&preco=alto&lixo=1";
+  const sujo = "?categoria=banana&ordem=nome&lixo=1";
   const limpo = serializeFilters(parseFilters(sujo));
-  expect(limpo).toBe("?preco=alto"); // tira categoria inválida e param desconhecido
+  expect(limpo).toBe("?ordem=nome"); // tira categoria inválida e param desconhecido
   expect(serializeFilters(parseFilters(limpo))).toBe(limpo);
+});
+
+test("preco (filtro removido) é param desconhecido: não filtra e some da URL", () => {
+  expect(parseFilters("?preco=alto")).toEqual(DEFAULT_FILTERS);
+  expect(serializeFilters(parseFilters("?preco=alto"))).toBe("");
+  expect(serializeFilters(parseFilters("?categoria=cestas&preco=alto"))).toBe(
+    "?categoria=cestas",
+  );
 });
 
 test("parseOpenItem: id válido / inválido / ausente (validação defensiva)", () => {

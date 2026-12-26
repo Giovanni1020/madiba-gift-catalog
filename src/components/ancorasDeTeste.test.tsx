@@ -45,8 +45,6 @@ test("a contagem fica dentro da âncora filtro-contagem", () => {
     <FilterBar
       category="todos"
       setCategory={nada}
-      priceRange="all"
-      setPriceRange={nada}
       sortOrder="default"
       setSortOrder={nada}
       search=""

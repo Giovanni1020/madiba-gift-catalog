@@ -3,29 +3,21 @@
 
 import { Category } from "../data/products";
 
-export type PriceRange = "all" | "low" | "mid" | "high";
 export type SortOrder = "default" | "price-asc" | "price-desc" | "name";
 
 export interface Filters {
   category: Category | "todos";
-  priceRange: PriceRange;
   sortOrder: SortOrder;
   search: string;
 }
 
 export const DEFAULT_FILTERS: Filters = {
   category: "todos",
-  priceRange: "all",
   sortOrder: "default",
   search: "",
 };
 
 // Valor interno -> token PT-BR na URL (link acessível e auto-explicativo).
-const PRICE_TO_URL: Record<Exclude<PriceRange, "all">, string> = {
-  low: "baixo",
-  mid: "medio",
-  high: "alto",
-};
 const SORT_TO_URL: Record<Exclude<SortOrder, "default">, string> = {
   "price-asc": "menor-preco",
   "price-desc": "maior-preco",
@@ -33,11 +25,6 @@ const SORT_TO_URL: Record<Exclude<SortOrder, "default">, string> = {
 };
 
 // Reverso (token PT -> valor interno) para a leitura/validação.
-const URL_TO_PRICE: Record<string, PriceRange> = {
-  baixo: "low",
-  medio: "mid",
-  alto: "high",
-};
 const URL_TO_SORT: Record<string, SortOrder> = {
   "menor-preco": "price-asc",
   "maior-preco": "price-desc",
@@ -50,7 +37,6 @@ const CATEGORIES: ReadonlyArray<Category | "todos"> = ["todos", "buques", "buque
 export function parseFilters(search: string): Filters {
   const p = new URLSearchParams(search);
   const cat = p.get("categoria");
-  const preco = p.get("preco");
   const ordem = p.get("ordem");
 
   return {
@@ -58,7 +44,6 @@ export function parseFilters(search: string): Filters {
       cat && (CATEGORIES as readonly string[]).includes(cat)
         ? (cat as Category | "todos")
         : "todos",
-    priceRange: preco ? URL_TO_PRICE[preco] ?? "all" : "all",
     sortOrder: ordem ? URL_TO_SORT[ordem] ?? "default" : "default",
     search: p.get("q") ?? "",
   };
@@ -82,7 +67,6 @@ export function serializeFilters(
 ): string {
   const p = new URLSearchParams();
   if (f.category !== "todos") p.set("categoria", f.category);
-  if (f.priceRange !== "all") p.set("preco", PRICE_TO_URL[f.priceRange]);
   if (f.sortOrder !== "default") p.set("ordem", SORT_TO_URL[f.sortOrder]);
   const q = f.search.trim();
   if (q) p.set("q", q);
