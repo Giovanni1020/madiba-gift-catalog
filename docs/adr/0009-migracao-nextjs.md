@@ -1,10 +1,10 @@
 # ADR-0009 — Migração para Next.js (App Router)
 
-- **Status:** Proposto — 2026-08-25 (vira *Aceito* no merge do PR)
+- **Status:** Aceito — 2026-08-25
 - **Contexto do projeto:** SPA em Create React App (React 18.2, TS 4.9), **sem router**, sem
   lib de estado, sem backend. Build estático na Vercel. Zero dependências de runtime além de
   `react`/`react-dom`.
-- **Revisa:** [ADR-0001](0001-filtros-na-url.md) · [ADR-0004](0004-navegacao-entre-itens-no-dialogo.md) · [ADR-0007](0007-carregamento-de-imagens.md)
+- **Revisa:** [ADR-0001](0001-filtros-na-url.md) · [ADR-0004](0004-navegacao-entre-itens-no-dialogo.md) · [ADR-0006](0006-promocoes-por-tempo-limitado.md) (adendo 3, B) · [ADR-0007](0007-carregamento-de-imagens.md)
 - **Escopo da versão:** [escopo-v1.2.md](../escopo-v1.2.md)
 
 ## Contexto
@@ -545,3 +545,149 @@ de `inStock`.
   `git checkout main -- src/data/products.ts` é executado durante a janela, e é de lá que o
   caminho até `production` passa (PR `next → main`, depois `main → production` com permissão
   humana).
+
+## Adendo 3 — decisões de 2026-12-25
+
+Terceira camada, no mesmo padrão dos adendos anteriores: **o texto acima permanece como está**.
+Entre o adendo 2 (2026-09-16) e hoje, a base CRA ganhou promoções por tempo limitado
+([ADR-0006](0006-promocoes-por-tempo-limitado.md)) e uma quinta categoria de produto, `misc`.
+Nenhuma das duas existia quando as rotas e o HTML estático foram desenhados. Este adendo fecha as
+três lacunas que sobraram (A, B e C) e corrige uma verificação do adendo 2 (D). Toda afirmação sobre o código foi conferida contra a `main` na redação.
+
+### A — Durante a janela, `products.ts` só muda em `main`; o `slug` nasce lá
+
+Ajusta o **D4** e a nota **"`products.ts` congelado"** (adendo 2, G).
+
+**O problema.** O campo `slug` (D4) estava previsto para nascer na branch `next`, junto com a rota de
+produto. Mas a sincronização de catálogo é `git checkout main -- src/data/products.ts`, que troca o
+**arquivo inteiro** pelo da `main`. A primeira atualização de catálogo durante a janela apagaria
+todos os slugs.
+
+**Decisão.**
+
+1. Enquanto a janela existir, [`products.ts`](../../src/data/products.ts) é editado **só em `main`**.
+   Na `next` ele só entra pela sincronização.
+2. O campo `slug` entra em `main`, **antes do scaffold** (card #63), preenchido em todos os produtos.
+   No CRA ele não é usado por nenhuma tela.
+3. `slug` é **obrigatório** no tipo `Product`: produto novo sem slug não compila. Um teste em `main`
+   garante que os slugs são únicos e só têm letras minúsculas sem acento, números e hífen.
+4. O slug passa a ser **imutável** quando a primeira versão com `/produto/<slug>` chegar à
+   `production`. Antes disso, corrigir um slug não quebra link de ninguém.
+
+**Alternativas rejeitadas**
+
+- **`slug` só na `next`, reaplicado à mão a cada sincronização.** Troca um comando por uma junção
+  manual em todo hotfix de catálogo, e o erro só aparece quando a rota some.
+- **Mapa `id → slug` em arquivo separado, na `next`.** Sobrevive à sincronização, mas divide o
+  produto em dois lugares, e o produto novo sem slug só falharia na `next`, longe de quem o criou.
+
+### B — Promoção: o HTML estático leva o preço cheio, o navegador aplica o desconto
+
+Ajusta o **D8** (preço no JSON-LD e na metadata) e estende a **regra de hidratação** (adendo 2, D)
+ao relógio da promoção.
+
+**O problema.** `todayISO()` é lido **durante o render**: no
+[`useFilter`](../../src/hooks/useFilter.ts), que ordena promoção na frente, e, pelo valor padrão do
+parâmetro `today`, em `ProductCard`, `PromoBanner`, `CartDrawer`, `ExtrasDialog` e no resumo do
+`Checkout`. No CRA isso roda sempre no navegador. Sob SSG, o render acontece na **build**, com a data
+e o fuso do servidor. Uma promoção que vence depois do deploy continuaria no HTML, na ordem da
+grade, na metadata e no JSON-LD **até o próximo deploy**, anunciando um preço que o carrinho não
+cobra. E quem abrisse a página depois do vencimento cairia em erro de hidratação.
+
+**Decisão.**
+
+1. **HTML estático, metadata e JSON-LD usam o preço cheio** (`product.price`, ou os preços das
+   variantes) e a imagem do produto, como se não houvesse promoção. Nada gerado na build chama
+   `activePromo` com a data da build.
+2. **No navegador, "hoje" vem de uma leitura só**, com `useSyncExternalStore` e `getServerSnapshot`
+   (adendo 2, D), feita num ponto único e repassada aos componentes. Durante a hidratação ainda não
+   há data, e sem data não há promoção. Logo depois valem o preço promocional, a imagem da campanha,
+   o selo, a faixa e a ordenação. O relógio continua sendo o do visitante, como no ADR-0006.
+3. **Quem mostra e quem cobra usam a mesma data.** Vitrine, diálogo, total do carrinho, resumo do
+   checkout, mensagem do WhatsApp e conversões recebem essa data, em vez de cada um chamar
+   `todayISO()`. Com leituras separadas, uma página aberta na virada do dia mostraria o preço
+   promocional e cobraria o cheio. A data é relida quando a aba volta ao primeiro plano, para uma aba
+   esquecida aberta não vender com promoção vencida.
+4. A mudança entra em **`main`, antes do scaffold**, pela decisão A e pela decisão 9 de
+   [achados-pre-migracao.md](../achados-pre-migracao.md). No site atual o cliente não percebe nada:
+   sem HTML pronto para hidratar, o React já lê a data na primeira renderização. Onde a leitura mora e
+   como a data chega aos componentes fica com quem executar, registrado no PR.
+
+**Custo aceito, só na base Next.** Com promoção ativa, na primeira carga o cliente vê o preço cheio
+por um instante antes do desconto, e o produto pode mudar de posição na grade. É uma exceção à régua
+de paridade, registrada no [escopo](../escopo-v1.2.md). O Google pode indexar só o preço cheio. O erro
+possível passa a ser sempre anunciar **mais** do que se cobra, nunca menos.
+
+**Divergência aceita na v1.2.** O Googlebot executa JavaScript (Contexto), então pode ver o preço
+promocional na página e o cheio no JSON-LD da mesma página. Se a loja for ligar o Merchant Center, que
+confere o preço da página, este ponto é reaberto antes.
+
+**Alternativas rejeitadas**
+
+- **Regenerar a página por tempo (ISR, `revalidate`).** O Google veria a promoção, mas o servidor
+  teria que calcular o dia no fuso da loja, a página ainda poderia ser servida vencida até a próxima
+  regeneração, e a regra do item 2 continuaria necessária. Se promoção virar rotina, é o caminho a
+  reavaliar: o D2 deixou essa porta aberta.
+- **Deploy diário agendado.** Mantém a promoção vencida no ar por até um dia e depende de uma
+  automação externa que, se falhar, falha em silêncio.
+
+### C — "Diversos" vira rota, como as outras categorias
+
+Ajusta o **D3** e o **D10**. Onde eles listam quatro categorias, passam a ser **cinco**.
+
+**O problema.** A categoria `misc`, com rótulo "Diversos", não existia no D10. Sem decisão, o chip dela
+seria o único botão no meio de links, e `?categoria=misc` ficaria fora da regra do 301.
+
+**Decisão.**
+
+1. A rota é **`/diversos`**, SSG e indexável, com `<h1>`, `title` e `description` próprios, dentro do
+   `sitemap.ts` e canônica de si mesma: o mesmo regime das outras quatro.
+2. O token na URL é **`diversos`**, não `misc`, porque token de URL aqui é em PT-BR
+   ([ADR-0001](0001-filtros-na-url.md)). Vale também para a query de contexto da URL de produto
+   (adendo 2, B): `/produto/<slug>?categoria=diversos`.
+3. **No código, o valor continua `misc`.** Um mapa de `Category` para token, declarado como
+   `Record<Category, string>` em [`filterParams.ts`](../../src/hooks/filterParams.ts), ao lado do mapa
+   de ordenação, faz a tradução. A lista de rotas sai **desse mapa**, e não do tipo, que não existe em
+   runtime. Categoria nova sem token não compila, e com token ganha rota sem precisar de adendo.
+4. **Link antigo com `misc` continua valendo.** A escrita usa só `diversos`; a leitura aceita os dois.
+   - `/?categoria=misc` responde **301 para `/diversos`**.
+   - `/?categoria=misc&item=<id>` responde **301 para o produto**, e a lista de navegação dele é a de
+     Diversos. Para isso, em `redirects()`, as regras de `item` vêm **antes** das de `categoria`: na
+     ordem inversa, o link cairia em `/diversos` sem abrir o produto. Vale para toda categoria e
+     entra nas verificações da decisão D.
+
+**Alternativas rejeitadas**
+
+- **Sem rota, só com filtro na home.** Cria a exceção descrita acima e contradiz a regra 2 do D10.
+- **Rota com `noindex`.** É uma página pequena, mas marcá-la à parte seria mais uma exceção para
+  manter, sem ganho para quem compra.
+
+### D — O 301 repassa a query; quem limpa a URL é a página
+
+Ajusta a **verificação obrigatória** do adendo 2, E. O mecanismo decidido lá não muda.
+
+**O problema.** A verificação exigia `item` **não sobrevivendo** ao destino do 301. O `redirects()` do
+Next faz o contrário: [repassa ao destino a query do pedido](https://nextjs.org/docs/app/api-reference/config/next-config-js/redirects).
+`/?item=40&ordem=nome` chega como `/produto/<slug>?item=40&ordem=nome`, e o teste falharia.
+
+**Decisão.**
+
+1. O 301 só precisa levar ao **caminho** certo. A sobra na query é aceita.
+2. A página reescreve a URL na forma canônica ao carregar, com a auto-limpeza que o
+   [ADR-0001](0001-filtros-na-url.md) já tem e o D9 mantém: `item` sai sempre.
+3. Na rota de categoria, **vale o caminho**: `categoria` na query é ignorada e sai da URL. Na URL de
+   produto ela fica, como contexto de navegação (adendo 2, B).
+
+Para o Google nada muda: a página declara `canonical` da rota limpa (D10).
+
+**Verificação obrigatória (substitui a do adendo 2, E).** O caminho é conferido na resposta do 301, e a
+URL final, depois que a página carrega:
+
+| Pedido | Caminho do 301 | URL final |
+|---|---|---|
+| `/?item=40&ordem=nome` | `/produto/<slug>` | `/produto/<slug>?ordem=nome` |
+| `/?categoria=buques&q=rosa` | `/buques` | `/buques?q=rosa` |
+| `/?categoria=misc&item=<id>` | `/produto/<slug>` | `/produto/<slug>?categoria=diversos` |
+
+**Alternativa rejeitada: middleware só para tirar o parâmetro.** O adendo 2, E, já o rejeitou pelo
+custo por pedido, e aqui o ganho seria só de aparência.

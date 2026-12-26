@@ -73,7 +73,9 @@ viraria Next e **nenhum hotfix teria mais por onde passar**. O comando
   `production` (fast-forward, com permissão humana), exatamente como hoje.
 - Cada hotfix mergeado em `main` é **reaplicado em `next`** — `cherry-pick` quando aplica
   limpo; à mão caso contrário.
-- **Sincronização de catálogo:** na branch `next`, `git checkout main -- src/data/products.ts`.
+- **Sincronização de catálogo:** na branch `next`, `git checkout main -- src/data/products.ts`. O
+  comando troca o arquivo inteiro, então **`products.ts` nunca é editado na `next`**: qualquer mudança
+  nele, inclusive o campo `slug`, entra por `main` ([ADR-0009](adr/0009-migracao-nextjs.md), adendo 3, A).
 - **Fechamento:** **um** PR `next → main` quando todos os critérios de aceite do escopo
   passarem. Depois, `main → production` com permissão humana, pelo fluxo normal. `next` é
   apagada.
