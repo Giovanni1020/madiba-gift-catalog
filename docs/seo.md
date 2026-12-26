@@ -178,14 +178,16 @@ Os itens abaixo são o escopo fechado do [`escopo-v1.2.md`](escopo-v1.2.md), rep
 |---|---|---|
 | B1 | 📋 | **Smoke set E2E (Playwright): 5 fluxos**, escritos **contra o app CRA atual** — a prova de paridade da migração: **(1)** filtro → URL canônica; **(2)** abrir produto do catálogo filtrado → trocar de item 2× (swipe/setas) → "voltar" — **base CRA:** fecha o diálogo sem desfazer trocas (caso do adendo do [ADR-0009](adr/0009-migracao-nextjs.md)); **base Next:** as trocas são `replace`, e o "voltar" fecha o modal e volta ao catálogo; **(3)** **base CRA:** reload com `?item=` + filtro ativo reabre o diálogo navegando a lista filtrada; **base Next:** reload de `/produto/<slug>?categoria=…&ordem=…` mostra o produto em **modo página**, navegando a lista da query, e o **X** leva a `/<categoria>` (adendo 2, A/B); **(4)** carrinho → checkout → URL do `wa.me` correta; **(5)** banner LGPD recusado ⇒ nenhum script de terceiro. Zoom + "voltar" fica no QA de aparelho (B13) |
 | B2 | 📋 | Baseline de métricas: Lighthouse/PageSpeed em produção + Search Console (**= A0 deste plano**) |
+| B2a | 📋 | `slug` em todos os produtos, em `main`, antes do scaffold (**adendo 3: A**) |
+| B2b | 📋 | Data da promoção lida num ponto só, em `main`, antes do scaffold (**adendo 3: B**) |
 | B3 | 📋 | Scaffold Next.js App Router; `react-scripts` → Next; testes → Vitest |
 | B4 | 📋 | Lift-and-shift: paridade total com tudo `"use client"`, build verde, E2E verdes |
 | B5 | 📋 | `useFilter` → `useSearchParams` sob `<Suspense>` |
-| B6 | 📋 | `slug` em `Product`; `/produto/[slug]` SSG; **301 de `?item=`** (mecânica: ver adendo do ADR-0009, ponto 3, fechada no **adendo 2: E**); acesso direto abre o produto em **modo página** (**adendo 2: A**) |
-| B7 | 📋 | Rotas de categoria SSG; chips viram `<Link>`; **301 de `?categoria=`** (só na home); sitemap/robots gerados; `categoria` na query **só na URL de produto** (**adendo 2: B**) |
+| B6 | 📋 | `/produto/[slug]` SSG, com o `slug` do B2a; **301 de `?item=`** (mecânica: ver adendo do ADR-0009, ponto 3, fechada no **adendo 2: E**; verificação no **adendo 3: D**); acesso direto abre o produto em **modo página** (**adendo 2: A**) |
+| B7 | 📋 | Rotas de categoria SSG, incluindo `/diversos` (**adendo 3: C**); chips viram `<Link>`; **301 de `?categoria=`** (só na home); sitemap/robots gerados; `categoria` na query **só na URL de produto** (**adendo 2: B**) |
 | B8 | 📋 | Diálogo/carrinho/checkout viram rotas (intercepting); `overlayHistory.ts` deletado — **conforme adendo do ADR-0009** (swipe via `router.replace`; filtros acompanham na query) e o mapa de transições + as **4 verificações obrigatórias** como primeiros itens do checklist (**adendo 2: C**) |
 | B9 | 📋 | `next/image` em toda mídia + revisão do CSS de imagem |
-| B10 | 📋 | `generateMetadata()` por produto (**OG com a foto**), JSON-LD `Product` + negócio; variantes usam `AggregateOffer` (**adendo 2: F**) |
+| B10 | 📋 | `generateMetadata()` por produto (**OG com a foto**), JSON-LD `Product` + negócio; variantes usam `AggregateOffer` (**adendo 2: F**); preço cheio, sem promoção (**adendo 3: B**) |
 | B11 | 📋 | Env `REACT_APP_*` → `NEXT_PUBLIC_*` (local + Vercel) |
 | B12 | 📋 | `vercel.json` → `headers()` no `next.config` |
 | B13 | 📋 | QA nos aparelhos de [aparelhos-suportados.md](aparelhos-suportados.md), foco no "voltar" |
@@ -301,6 +303,7 @@ precisa de cliente. Padrão: card Server Component com o botão extraído para u
 | 8 | **Correções na base CRA** — F1, F6, F3 (âncoras do B1); F2 (+F4), F5; **F9 e F10** (hidratação — adendo 2, D). O card **#48**, que **continua aberto**, nasce já na forma **SSR-safe**. Ver a [entrega 0001](entregas/0001-correcoes-base-cra.md) | #71 a #75 | ✅ | ~3 h |
 | 9 | **Build de teste + travas** — `.env.test` **carregado pelo Playwright e injetado em `webServer.env`** (ver F8 nos achados) — não há script de build separado; bloqueio de rede, `page.clock` | #50/#41 | ⏳ | — |
 | 10 | B1 — smoke set (5 fluxos) | #41 | 📋 | meio dia a 1 dia |
+| 10a | B2a e B2b — `slug` e data da promoção, em `main`, antes do scaffold | a criar | 📋 | — |
 | 11 | B3–B13 — a migração, na ordem do escopo | #63–#70 | 📋 | Ver [`escopo-v1.2.md`](escopo-v1.2.md) |
 | 12 | Conteúdo recorrente — páginas de ocasião (prioridade: **Dia das Mães, Dia dos Namorados, aniversário** — os picos de venda da loja) | — | ⏳ | Contínuo |
 

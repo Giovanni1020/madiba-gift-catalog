@@ -45,14 +45,16 @@ exige (rotas de produto, metadata, sitemap, JSON-LD).
 |---|---|---|
 | 1 | **Smoke set E2E (Playwright, 5 fluxos) escrito contra o app CRA atual** — contrato de aceite da migração. *Recorte fechado em 2026-08-27: só os fluxos que quebram venda — ver [seo.md](seo.md), B1. Tem **pré-requisitos de código** (âncoras de seletor + build de teste) levantados em [achados-pre-migracao.md](achados-pre-migracao.md) — não é acionável sem eles.* | ADR-0009, Notas |
 | 2 | **Baseline de métricas** — Lighthouse/PageSpeed em produção + Search Console, antes de tocar em código | ADR-0009, Notas |
-| 3 | Scaffold Next.js App Router; `react-scripts` → Next; `react-scripts test` → Vitest. **Cria a branch `next`**; conferir preset/output dir na Vercel antes | D1 |
+| 2a | Campo `slug` único e estável em **todos** os produtos, com teste. **PR para `main`, antes do item 3** | D4; adendo 3, A |
+| 2b | Data da promoção lida **num ponto só**, no navegador, e usada por quem mostra e por quem cobra. **PR para `main`, antes do item 3** | D8; adendo 3, B |
+| 3 | **Só começa com 2a e 2b em `main`.** Scaffold Next.js App Router; `react-scripts` → Next; `react-scripts test` → Vitest. **Cria a branch `next`**; conferir preset/output dir na Vercel antes | D1 |
 | 4 | Lift-and-shift: `src/` movido, `app/layout.tsx` com a metadata do `index.html`, paridade total. Inclui o `PUBLIC_URL` do [`Header.tsx`](../src/components/Header.tsx) e a **regra de hidratação** do adendo 2 (D) | D1, D2 |
 | 5 | `useFilter` → `useSearchParams` sob `<Suspense>`, mantendo a query canônica em PT-BR | D9 |
-| 6 | Campo `slug` estável em `Product`; rota `/produto/[slug]` SSG; **301 de `?item=<id>`**. Acesso direto **abre o produto em modo página** (adendo 2, A); setas/swipe navegam a lista da query; o **X leva ao catálogo** | D3, D4 |
-| 7 | **Rotas de categoria** (`/buques`, `/buques-cetim`, `/cestas`, `/doces`) SSG; chips da `FilterBar` viram `<Link>`; **301 de `?categoria=<x>`** (só na home). `categoria` viaja na query **só na URL de produto** (adendo 2, B) | D10 |
+| 6 | Rota `/produto/[slug]` SSG, com o `slug` do item 2a; **301 de `?item=<id>`**. Acesso direto **abre o produto em modo página** (adendo 2, A); setas/swipe navegam a lista da query; o **X leva ao catálogo** | D3, D4 |
+| 7 | **Rotas de categoria** (`/buques`, `/buques-cetim`, `/cestas`, `/doces`, `/diversos` — adendo 3, C) SSG; chips da `FilterBar` viram `<Link>`; **301 de `?categoria=<x>`** (só na home). `categoria` viaja na query **só na URL de produto** (adendo 2, B) | D10 |
 | 8 | **Diálogo, carrinho e checkout viram rotas** (intercepting routes); `overlayHistory.ts` **deletado** — conforme o **mapa de transições** e as **4 verificações** do adendo 2 (C); acesso direto a `/carrinho` = catálogo com o drawer aberto; define o comportamento de `/checkout` direto (escolha do executor, registrada no PR) | D5 |
 | 9 | `next/image` em toda mídia; revisão do CSS de imagem | D7 |
-| 10 | `generateMetadata()` por produto (**OG com a foto do produto**), `sitemap.ts` só com canônicas, `robots.ts`, JSON-LD `Product` + `LocalBusiness`; produtos com variantes usam **`AggregateOffer`** (adendo 2, F) | D8, D10 |
+| 10 | `generateMetadata()` por produto (**OG com a foto do produto**), `sitemap.ts` só com canônicas, `robots.ts`, JSON-LD `Product` + `LocalBusiness`; produtos com variantes usam **`AggregateOffer`** (adendo 2, F); preço sempre **cheio**, sem promoção (adendo 3, B) | D8, D10 |
 | 11 | Env `REACT_APP_*` → `NEXT_PUBLIC_*` (local + Vercel Production/Preview) — as **duas famílias coexistem** na Vercel durante a janela; nenhuma é removida antes do fechamento | ADR-0009, Notas |
 | 12 | `vercel.json` (cache de `/vids/`) → `headers()` no `next.config` (o `vercel.json` pode permanecer só com `framework`) | ADR-0009, Notas |
 | 13 | QA nos aparelhos de [aparelhos-suportados.md](aparelhos-suportados.md) | ADR-0009, Notas |
@@ -78,6 +80,9 @@ A versão só é promovível quando **todos** passam:
 - [ ] Paridade visual e funcional confirmada nos aparelhos suportados — com atenção ao
       **"voltar" do celular** em iOS Safari e Chrome Android.
 - [ ] `view-source:` de `/produto/<slug>` mostra **nome, descrição e preço** no HTML.
+- [ ] Com uma promoção ativa cadastrada, o HTML e o JSON-LD trazem o **preço cheio**, e o desconto
+      aparece no navegador logo depois da hidratação, sem erro no console (adendo 3, B). Ver o preço
+      cheio por um instante é **exceção aceita à régua de paridade**.
 - [ ] `view-source:` de `/` **e de cada rota de categoria** mostra os produtos no HTML —
       o SSG não regrediu para render dinâmico (guarda do D9: `useSearchParams` fora de
       `<Suspense>` derruba o estático em silêncio). *Adicionado em 2026-08-27 — ver
@@ -85,7 +90,8 @@ A versão só é promovível quando **todos** passam:
 - [ ] OG por produto validado no depurador da Meta **e** num envio real de WhatsApp.
 - [ ] Lighthouse mobile: **LCP melhor que o baseline** do item 2.
 - [ ] URLs `?item=<id>` antigas respondem **301** para o slug — nenhuma vira 404.
-- [ ] `?categoria=<x>` responde **301** para `/<x>`; nenhuma URL com query entra no sitemap.
+- [ ] `?categoria=<x>` responde **301** para a rota da categoria: `/<x>`, e `/diversos` no caso de
+      `misc` (adendo 3, C). Nenhuma URL com query entra no sitemap.
 - [ ] Zoom no diálogo: "voltar" fecha **só** o zoom; "voltar" de novo fecha o diálogo
       (iOS Safari **e** Chrome Android).
 - [ ] `sitemap.xml` e `robots.txt` servidos e válidos no Search Console.
@@ -105,7 +111,9 @@ Enquanto a v1.2 é construída, **a v1.1 continua no ar vendendo**. Consequênci
   à mão caso contrário.
 - [`src/data/products.ts`](../src/data/products.ts) fica **congelado byte a byte** entre as
   duas bases. Produto novo/preço alterado durante a janela sincroniza com
-  `git checkout main -- src/data/products.ts`, rodado **na branch `next`**.
+  `git checkout main -- src/data/products.ts`, rodado **na branch `next`**. O comando troca o
+  arquivo inteiro: por isso ele só é editado em `main`, inclusive para criar o `slug`
+  ([ADR-0009](adr/0009-migracao-nextjs.md), adendo 3, A).
 - É o único ponto de atrito real da versão — não há features concorrentes, porque a migração
   **é** a versão.
 
@@ -152,10 +160,10 @@ Sem exceções ao [como-trabalhamos.md](como-trabalhamos.md) e ao
   [branches-e-deploy.md](branches-e-deploy.md#branch-de-integração-durante-a-migração-v12)):
   cada item do escopo fechado nasce em sua própria branch, mas o **alvo do PR depende da
   base**:
-  - **itens 1 e 2** (smoke set E2E e baseline) e todo o trabalho **pré-scaffold** → PR para
-    **`main`** (base CRA);
+  - **itens 1, 2, 2a e 2b** (smoke set E2E, baseline, `slug` e data da promoção) e todo o
+    trabalho **pré-scaffold** → PR para **`main`** (base CRA);
   - **itens 3 a 13** (B3–B13) → PR para **`next`**, a branch de integração de vida longa que
-    nasce de `main` no scaffold e existe só durante a v1.2;
+    nasce de `main` no scaffold e existe só durante a v1.2. Nenhum deles edita `products.ts`;
   - **fechamento:** **um** PR `next → main` quando todos os critérios de aceite passarem;
     depois `main → production`, com permissão humana. `next` é apagada.
 - **`production` só com permissão humana explícita.**

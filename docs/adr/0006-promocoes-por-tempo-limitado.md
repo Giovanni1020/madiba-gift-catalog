@@ -1,6 +1,7 @@
 # ADR-0006 — Promoções por tempo limitado
 
-- **Status:** Aceito — 2026-10-23
+- **Status:** Aceito — 2026-10-23 · **revisado em 2026-12-25** por [ADR-0009](0009-migracao-nextjs.md)
+  (adendo 3, B)
 - **Contexto do projeto:** SPA em Create React App (React 18.2, TS 4.9), build **estático**
   na Vercel, **sem backend**. Produtos vivem em
   [`products.ts`](../../src/data/products.ts). Migração para Next.js em andamento
@@ -131,3 +132,12 @@ preço (D3) — e o preço é o que importa estar coerente com o que o cliente v
 
 `promo.image` não cobre `video`: nenhuma campanha pediu vídeo próprio ainda, e um segundo
 campo opcional sem caso de uso é especulação.
+
+## Adendo — 2026-12-25: "hoje" sob HTML estático do Next
+
+Ajusta o **D2** e o **D3**. O [ADR-0009](0009-migracao-nextjs.md), adendo 3, B, decide que o HTML
+gerado na build leva o preço cheio e que "hoje" vem de **uma leitura só**, no navegador, repassada a
+quem mostra e a quem cobra. Os componentes deixam de usar o valor padrão `todayISO()` do parâmetro
+`today`: na build, ele devolveria a data do deploy; em leituras separadas, vitrine e total poderiam
+discordar na virada do dia. Por isso quem chama `basePrice` e `baseImage` passa a informar a data, o
+que o D3 dispensava. O relógio segue sendo o do visitante, como nas Consequências acima.
