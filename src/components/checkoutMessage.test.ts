@@ -5,6 +5,7 @@ import type { Product } from "../data/products";
 const buque: Product = {
   id: 4,
   name: "Buquê 5 Rosas Importadas",
+  slug: "buque-5-rosas-importadas",
   description: "",
   price: 12490,
   category: "buques",
@@ -15,6 +16,7 @@ const buque: Product = {
 const box: Product = {
   id: 2,
   name: "Box for Lovers",
+  slug: "box-for-lovers",
   description: "",
   price: 18990,
   category: "cestas",

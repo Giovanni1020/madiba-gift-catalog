@@ -15,6 +15,7 @@ const nada = () => {};
 const produto: Product = {
   id: 2,
   name: "Box for Lovers",
+  slug: "box-for-lovers",
   description: "",
   price: 18990,
   category: "cestas",

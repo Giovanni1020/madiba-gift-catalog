@@ -13,6 +13,7 @@ import {
 const base: Product = {
   id: 999,
   name: "Teste",
+  slug: "teste",
   description: "",
   price: 9990,
   category: "buques",
