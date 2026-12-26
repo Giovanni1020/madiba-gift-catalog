@@ -10,6 +10,8 @@ import "./ConsentBanner.css";
 // daria mais atrito do que informação real ao visitante.
 // - Visitante que já aceitou antes: o efeito religa as tags a cada visita.
 // - Sem nenhuma das duas configurada, não há o que consentir → não renderiza nada.
+// - Enquanto a escolha salva não foi lida ("unread"), não há banner nem tag: mostrar
+//   antes faria o banner piscar para quem já escolheu.
 
 export default function ConsentBanner() {
   const { consent, accept, reject } = useConsent();
@@ -24,6 +26,7 @@ export default function ConsentBanner() {
   }, [consent]);
 
   if (!isPixelConfigured() && !isAdsConfigured()) return null;
+  // Só `null` (leu, e não há decisão) mostra o banner; "unread" cai fora aqui também.
   if (consent !== null) return null;
 
   return (
