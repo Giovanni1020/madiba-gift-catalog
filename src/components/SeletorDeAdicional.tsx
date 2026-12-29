@@ -84,7 +84,7 @@ export default function SeletorDeAdicional<T extends string>({
         if (e.target === e.currentTarget && apertouForaRef.current) fechar();
       }}
     >
-      <div className="seletor__cartao">
+      <div className={`seletor__cartao${comBusca ? "" : " seletor__cartao--compacto"}`}>
         <div className="seletor__topo">
           <h2 className="seletor__titulo">{titulo}</h2>
           <button type="button" className="seletor__fechar" onClick={fechar} aria-label="Fechar">

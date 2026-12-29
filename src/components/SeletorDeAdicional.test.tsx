@@ -84,10 +84,15 @@ test("a escolhida tem aria-current, e tocar escolhe e fecha uma vez", () => {
   p.desmontar();
 });
 
-test("sem busca não há campo", () => {
+test("sem busca não há campo, e o cartão acompanha o conteúdo", () => {
   const p = abrir(false);
   expect(p.container.querySelector("input")).toBeNull();
+  expect(p.container.querySelector(".seletor__cartao--compacto")).not.toBeNull();
   p.desmontar();
+
+  const comBusca = abrir();
+  expect(comBusca.container.querySelector(".seletor__cartao--compacto")).toBeNull();
+  comBusca.desmontar();
 });
 
 test("sem showModal, Esc e clique fora fecham, e o Esc não vaza para a janela", () => {

@@ -36,12 +36,19 @@
   display: flex;
   flex-direction: column;
   width: min(44rem, calc(100% - 32px));
-  height: calc(100vh - 32px);
-  height: calc(100dvh - 32px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  height: 100%;
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
   border-radius: 16px;
   background: var(--color-surface);
   box-shadow: 0 24px 64px rgba(0, 0, 0, 0.15);
   overflow: hidden;
+}
+
+/* Sem busca a lista não muda de tamanho: o cartão acompanha o conteúdo. Com busca,
+   a altura é fixa para ele não encolher enquanto se digita. */
+.seletor__cartao--compacto {
+  height: auto;
 }
 
 .seletor__topo {
@@ -198,8 +205,8 @@
 
 @media (min-width: 640px) {
   .seletor__cartao {
-    height: 85vh;
-    height: 85dvh;
+    max-height: 85vh;
+    max-height: 85dvh;
   }
 
   .seletor__grade {
