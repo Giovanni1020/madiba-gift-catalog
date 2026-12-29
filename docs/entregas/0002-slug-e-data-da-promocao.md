@@ -126,6 +126,8 @@ Aparelhos de [`aparelhos-suportados.md`](../aparelhos-suportados.md), no preview
   `npm run build` compilado.
 - **Revisor (opus), 1ª rodada:** APROVADO. Uma melhoria corrigida: o resumo da `seo.md` ainda dizia que a
   Trilha B não tinha código. A orquestradora corrigiu outra frase do mesmo doc antes da revisão.
+- **Revisor (opus), 2ª rodada, a pedido (2026-12-29):** APROVADO, sem correções. Apontou só a mesma
+  decisão pendente abaixo.
 - **Falta conferir por uma pessoa:** as telas, no preview da Vercel e com a data do sistema mudada.
 - **Decisão pendente (1):** os testes da promoção na tela devem depender de haver uma promoção cadastrada
   no catálogo real? O link do card está no PR.
