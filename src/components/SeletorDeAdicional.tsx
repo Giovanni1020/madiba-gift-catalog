@@ -32,6 +32,7 @@ export default function SeletorDeAdicional<T extends string>({
 }: Props<T>) {
   const dialogoRef = useRef<HTMLDialogElement>(null);
   const buscaRef = useRef<HTMLInputElement>(null);
+  const apertouForaRef = useRef(false);
   const [termo, setTermo] = useState("");
   const visiveis = comBusca ? buscarAdicionais(termo, itens) : itens;
 
@@ -73,9 +74,14 @@ export default function SeletorDeAdicional<T extends string>({
       className="seletor"
       aria-label={titulo}
       onClose={onFechar}
-      // O diálogo ocupa a tela toda; clique nele mesmo é clique fora do cartão.
+      // O diálogo ocupa a tela toda; clique nele mesmo é clique fora do cartão. Só
+      // vale se começou fora: arrastar para selecionar o texto da busca e soltar
+      // fora do cartão também gera um clique no diálogo.
+      onMouseDown={(e) => {
+        apertouForaRef.current = e.target === e.currentTarget;
+      }}
       onClick={(e) => {
-        if (e.target === e.currentTarget) fechar();
+        if (e.target === e.currentTarget && apertouForaRef.current) fechar();
       }}
     >
       <div className="seletor__cartao">

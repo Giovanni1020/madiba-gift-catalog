@@ -40,6 +40,10 @@ function abrir(comBusca = true) {
       act(() => {
         (alvo as HTMLElement).click();
       }),
+    apertar: (alvo: Element) =>
+      act(() => {
+        alvo.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
+      }),
     buscar: (termo: string) =>
       act(() => {
         const campo = container.querySelector("input")!;
@@ -98,10 +102,23 @@ test("sem showModal, Esc e clique fora fecham, e o Esc não vaza para a janela",
   expect(p.chamadas.fechou).toBe(1);
   expect(vazou).toBe(0);
 
-  p.clicar(p.container.querySelector("dialog")!);
+  const dialogo = p.container.querySelector("dialog")!;
+  p.apertar(dialogo);
+  p.clicar(dialogo);
   expect(p.chamadas.fechou).toBe(2);
 
   window.removeEventListener("keydown", ouvinte);
+  p.desmontar();
+});
+
+test("apertar no campo de busca e soltar fora do cartão não fecha", () => {
+  const p = abrir();
+
+  // O navegador manda o clique para o ancestral comum, que é o diálogo.
+  p.apertar(p.container.querySelector("input")!);
+  p.clicar(p.container.querySelector("dialog")!);
+  expect(p.chamadas.fechou).toBe(0);
+
   p.desmontar();
 });
 
