@@ -1,0 +1,221 @@
+/* O <dialog> cobre a tela inteira e o cartão fica dentro dele. Assim o "clique
+   fora" é o mesmo com e sem showModal(). Sem showModal não há camada do topo:
+   o z-index segura o popup acima do modal do produto (310). */
+.seletor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 360;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: rgba(0, 0, 0, 0.45);
+  color: var(--color-text);
+}
+
+/* Só aberto: fora daqui, o navegador precisa poder escondê-lo. */
+.seletor[open] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.seletor::backdrop {
+  background: transparent;
+}
+
+/* Mesma margem, canto e sombra do modal do produto (.bed). */
+.seletor__cartao {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: min(44rem, calc(100% - 32px));
+  height: 100%;
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  border-radius: 16px;
+  background: var(--color-surface);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.15);
+  overflow: hidden;
+}
+
+/* Sem busca a lista não muda de tamanho: o cartão acompanha o conteúdo. Com busca,
+   a altura é fixa para ele não encolher enquanto se digita. */
+.seletor__cartao--compacto {
+  height: auto;
+}
+
+.seletor__topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 12px 8px;
+}
+
+.seletor__titulo {
+  min-width: 0;
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.seletor__fechar {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: var(--color-surface-tint);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.seletor__busca {
+  display: block;
+  padding: 0 12px 8px;
+}
+
+.seletor__busca-rotulo {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.seletor__campo {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid var(--color-border-input);
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 16px; /* abaixo disso o iPhone dá zoom sozinho */
+}
+
+.seletor__rolagem {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4px 12px 12px;
+}
+
+.seletor__grade {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.seletor__grade > li {
+  display: flex;
+  min-width: 0;
+}
+
+.seletor__ficha {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  padding: 4px;
+  border: 2px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-surface);
+  color: inherit;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.seletor__ficha--ativa {
+  border-color: var(--brand-pink);
+  background: #fdeef3;
+  color: var(--brand-pink-darker);
+}
+
+.seletor__foto {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 8px;
+  background: var(--color-surface-tint);
+  object-fit: cover;
+}
+
+.seletor__foto--inteira {
+  background: #fff;
+  object-fit: contain;
+}
+
+.seletor__foto--vazia {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-muted);
+  font-size: 1.75rem;
+}
+
+/* Até duas linhas, com o espaço das duas sempre reservado. */
+.seletor__nome {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  height: 2.5em;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.seletor__marca {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--brand-pink-dark);
+  color: #fff;
+  font-size: 0.8125rem;
+}
+
+.seletor__vazio {
+  margin: 16px 0 0;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+@media (min-width: 640px) {
+  .seletor__cartao {
+    max-height: 85vh;
+    max-height: 85dvh;
+  }
+
+  .seletor__grade {
+    grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .seletor__ficha:hover {
+    border-color: var(--brand-pink);
+  }
+}

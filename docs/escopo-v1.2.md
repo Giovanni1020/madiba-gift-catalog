@@ -92,12 +92,13 @@ A versão só é promovível quando **todos** passam:
 - [ ] URLs `?item=<id>` antigas respondem **301** para o slug — nenhuma vira 404.
 - [ ] `?categoria=<x>` responde **301** para a rota da categoria: `/<x>`, e `/diversos` no caso de
       `misc` (adendo 3, C). Nenhuma URL com query entra no sitemap.
-- [ ] Zoom no diálogo: "voltar" fecha **só** o zoom; "voltar" de novo fecha o diálogo
-      (iOS Safari **e** Chrome Android).
+- [ ] Zoom e seletor de plaquinha e balão no diálogo: "voltar" fecha **só** a camada aberta;
+      "voltar" de novo fecha o diálogo (iOS Safari **e** Chrome Android).
 - [ ] `sitemap.xml` e `robots.txt` servidos e válidos no Search Console.
 - [ ] **Consentimento intacto**: recusar o banner ⇒ nenhum script de Meta/Google carregado
       (regressão dos [ADR-0003](adr/0003-rastreamento-meta-pixel.md) / [ADR-0008](adr/0008-conversoes-google-ads.md)).
-- [ ] Nenhum `history.pushState` manual no código, exceto o caso do lightbox (D6).
+- [ ] Nenhum `history.pushState` manual no código, exceto a camada do
+      diálogo de produto: zoom e seletor (D6 e [adendo 4](adr/0009-migracao-nextjs.md), A).
 
 ## Janela de convivência
 

@@ -5,9 +5,6 @@ import {
   BuqueExtras,
   ChocolateOption,
   CHOCOLATE_OPTIONS,
-  PLAQUINHA_OPTIONS_BY_GROUP,
-  BalaoOption,
-  PlaquinhaOption,
   EXTRAS_PRICES,
   extrasTotal,
   basePrice,
@@ -15,58 +12,32 @@ import {
   polaroidesMax,
   polaroidesPrice,
 } from "../data/products";
+import {
+  BALAO_EXEMPLO,
+  BALOES,
+  PLAQUINHA_EXEMPLO,
+  PLAQUINHAS,
+  type BalaoOption,
+  type PlaquinhaOption,
+} from "../data/adicionais";
 import { useCart } from "../context/CartContext";
 import { useHoje } from "../context/HojeContext";
 import { useToast } from "../context/ToastContext";
 import { track } from "../lib/analytics/metaPixel";
+import BotaoDeAdicional from "./BotaoDeAdicional";
 import ImageLightbox from "./ImageLightbox";
+import SeletorDeAdicional from "./SeletorDeAdicional";
 import "./ExtrasDialog.css";
-
-// ─── Image carousel (plaquinha / balão) ───────────────────────────────────────
-
-type CarouselImage = {
-  src: string;
-  alt: string;
-  inteira?: boolean; // mostra a arte inteira em vez de cortar para preencher
-};
-
-// `grupo` é o índice em PLAQUINHA_OPTIONS_BY_GROUP: define o que o select oferece
-// com a imagem na tela. `opcao` liga a imagem a um modelo só: escolher o modelo
-// no select leva o carrossel até ela.
-const PLAQUINHA_IMAGES: (CarouselImage & {
-  grupo: number;
-  opcao?: PlaquinhaOption;
-})[] = [
-  { src: "/images/tag-bailarina-loira.jpeg", alt: "Plaquinha Bailarina Loira", inteira: true, grupo: 0, opcao: "Bailarina Loira" },
-  { src: "/images/tag-bailarina-morena.jpeg", alt: "Plaquinha Bailarina Morena", inteira: true, grupo: 0, opcao: "Bailarina Morena" },
-  { src: "/images/tag-formatura-loira.jpeg", alt: "Plaquinha Formatura Loira", inteira: true, grupo: 0, opcao: "Formatura Loira" },
-  { src: "/images/tag-formatura-morena.jpeg", alt: "Plaquinha Formatura Morena", inteira: true, grupo: 0, opcao: "Formatura Morena" },
-  { src: "/images/tag-abc.jpeg", alt: "Plaquinha Formatura ABC", inteira: true, grupo: 0, opcao: "Formatura ABC" },
-  { src: "/images/plaquinhas1.jpg", alt: "Plaquinhas — página 1", grupo: 1 },
-  { src: "/images/plaquinhas2.jpg", alt: "Plaquinhas — página 2", grupo: 2 },
-  { src: "/images/plaquinhas3.jpg", alt: "Plaquinhas — página 3", grupo: 3 },
-];
-
-// Balões disponíveis hoje — uma imagem por modelo. A tipagem (BALAO_OPTIONS)
-// continua maior: novos balões entram aqui sem mexer no tipo.
-const BALAO_IMAGES = [
-  { src: "/images/balao_te_amo.jpeg", alt: 'Balão "Te Amo"' },
-  { src: "/images/balao_com_carinho.jpeg", alt: 'Balão "Com Carinho"' },
-  { src: "/images/balao_parabens_rosa.jpeg", alt: 'Balão "Parabéns (Rosa)"' },
-  { src: "/images/balao_parabens_vermelho.jpeg", alt: 'Balão "Parabéns (Verm.)"' },
-];
-
-// Opções de balão exibidas no select — só os modelos com imagem acima.
-const BALAO_DISPLAY_OPTIONS: BalaoOption[] = [
-  "Te Amo",
-  "Com Carinho",
-  "Parabéns (Rosa)",
-  "Parabéns (Verm.)",
-];
 
 type ZoomImage = { src: string; alt: string };
 
-// Imagem de referência de um adicional (balão, cartão, chocolates). Clicar
+// O que está aberto sobre o diálogo. Um estado só: zoom e popup nunca abrem juntos.
+type Camada =
+  | { tipo: "zoom"; imagem: ZoomImage }
+  | { tipo: "plaquinha" }
+  | { tipo: "balao" };
+
+// Imagem de referência de um adicional (cartão, polaroides, chocolates). Clicar
 // amplia num lightbox, igual à imagem do produto sem vídeo.
 function RefImage({
   src,
@@ -75,99 +46,17 @@ function RefImage({
 }: {
   src: string;
   alt: string;
-  onZoom: (img: ZoomImage) => void;
+  onZoom: (img: ZoomImage, botao: HTMLElement) => void;
 }) {
   return (
     <button
       type="button"
       className="bed__ref-img-wrap bed__ref-img-btn"
-      onClick={() => onZoom({ src, alt })}
+      onClick={(e) => onZoom({ src, alt }, e.currentTarget)}
       aria-label={`Ampliar imagem: ${alt}`}
     >
       <img src={src} alt={alt} loading="lazy" className="bed__ref-img" />
     </button>
-  );
-}
-
-interface CarouselProps {
-  images: CarouselImage[];
-  current: number;
-  onChange: (i: number) => void;
-  onZoom: (img: ZoomImage) => void;
-  dotLabel?: (i: number) => string;
-  className?: string; // modificador opcional (ex.: área mais alta p/ balão)
-}
-
-function ImageCarousel({
-  images,
-  current,
-  onChange,
-  onZoom,
-  dotLabel = (i) => `Ver imagem ${i + 1}`,
-  className = "",
-}: CarouselProps) {
-  const total = images.length;
-  const prev = () => onChange((current - 1 + total) % total);
-  const next = () => onChange((current + 1) % total);
-
-  return (
-    <div className={`plaq-carousel${className ? ` ${className}` : ""}`}>
-      <button
-        className="plaq-carousel__arrow plaq-carousel__arrow--prev"
-        onClick={prev}
-        aria-label="Imagem anterior"
-      >
-        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-          <path
-            d="M10 3L5 8l5 5"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-      </button>
-
-      <div className="plaq-carousel__img-wrap">
-        {images.map((img, i) => (
-          <img
-            key={img.src}
-            src={img.src}
-            alt={img.alt}
-            loading="lazy"
-            className={`plaq-carousel__img${img.inteira ? " plaq-carousel__img--inteira" : ""}${i === current ? " plaq-carousel__img--active" : ""}`}
-            onClick={() => i === current && onZoom({ src: img.src, alt: img.alt })}
-          />
-        ))}
-      </div>
-
-      <button
-        className="plaq-carousel__arrow plaq-carousel__arrow--next"
-        onClick={next}
-        aria-label="Próxima imagem"
-      >
-        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-          <path
-            d="M6 3l5 5-5 5"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-      </button>
-
-      <div className="plaq-carousel__dots">
-        {images.map((_, i) => (
-          <button
-            key={i}
-            className={`plaq-carousel__dot${i === current ? " plaq-carousel__dot--active" : ""}`}
-            onClick={() => onChange(i)}
-            aria-label={dotLabel(i)}
-          />
-        ))}
-      </div>
-    </div>
   );
 }
 
@@ -226,36 +115,63 @@ export default function ExtrasDialog({
   const [variant, setVariant] = useState<ProductVariant | null>(
     product?.variants?.[0] ?? null,
   );
-  const [plaquinhaPage, setPlaquinhaPage] = useState(0);
-  const [balaoPage, setBalaoPage] = useState(0);
   // Aviso momentâneo (borda vermelha + texto) ao bater o limite do cartão.
   const [cartaoLimitHit, setCartaoLimitHit] = useState(false);
   const cartaoLimitTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  // Imagem ampliada do produto (lightbox sobre o diálogo).
-  const [zoom, setZoom] = useState<ZoomImage | null>(null);
+  const [camada, setCamada] = useState<Camada | null>(null);
+  const botaoPlaquinhaRef = useRef<HTMLButtonElement>(null);
+  const botaoBalaoRef = useRef<HTMLButtonElement>(null);
+  const quemAbriuRef = useRef<HTMLElement | null>(null); // recebe o foco de volta
+  // `history.back()` é assíncrono: até o popstate chegar, a entrada da camada ainda
+  // é a atual, e um segundo pedido voltaria também a entrada do diálogo.
+  const voltandoRef = useRef(false);
 
-  // O lightbox é um overlay ANINHADO sobre o diálogo: ganha a própria entrada de
-  // histórico, para o "voltar" do celular fechar SÓ a imagem (o diálogo continua
-  // aberto). O handler global de popstate (App) ignora o pop que volta ao nível
-  // do diálogo (ainda há `overlay` no estado), e o listener abaixo zera o zoom.
-  const openZoom = useCallback((img: ZoomImage) => {
-    window.history.pushState({ overlay: true, zoom: true }, "");
-    setZoom(img);
+  // A camada é um overlay ANINHADO sobre o diálogo: ganha a própria entrada de
+  // histórico, para o "voltar" do celular fechar SÓ ela. O popstate global (App)
+  // ignora o pop que volta ao nível do diálogo (ainda há `overlay` no estado).
+  // Único pushState do arquivo: preserva o que já está no estado (ADR-0009, D6).
+  const abrirCamada = useCallback((nova: Camada, botao: HTMLElement | null) => {
+    if (!window.history.state?.camada) {
+      window.history.pushState({ ...window.history.state, camada: true }, "");
+    }
+    quemAbriuRef.current = botao;
+    setCamada(nova);
   }, []);
-  const closeZoom = useCallback(() => {
-    // Fecha por X / fundo / Esc: desfaz a entrada de histórico do zoom (o pop
-    // dispara o popstate abaixo, que zera o estado). Sem a entrada, zera direto.
-    if (window.history.state?.zoom) window.history.back();
-    else setZoom(null);
+  const abrirZoom = useCallback(
+    (imagem: ZoomImage, botao: HTMLElement) =>
+      abrirCamada({ tipo: "zoom", imagem }, botao),
+    [abrirCamada],
+  );
+
+  const desfazerEntrada = useCallback(() => {
+    if (voltandoRef.current || !window.history.state?.camada) return;
+    voltandoRef.current = true;
+    window.history.back();
   }, []);
+  const fecharCamada = useCallback(() => {
+    setCamada(null);
+    desfazerEntrada();
+  }, [desfazerEntrada]);
 
   useEffect(() => {
-    // "Voltar" do celular com o zoom aberto: fecha só a imagem. Inofensivo quando
-    // o zoom já está fechado (o pop que fecha o diálogo também passa por aqui).
-    const onPop = () => setZoom(null);
+    // Chega aqui tanto o "voltar" do celular quanto o nosso `history.back()`.
+    const onPop = () => {
+      voltandoRef.current = false;
+      setCamada(null);
+    };
     window.addEventListener("popstate", onPop);
+    // Página recarregada com uma camada aberta: a entrada sobrou no histórico, e
+    // o primeiro toque no X do produto só a desfaria, sem fechar nada.
+    desfazerEntrada();
     return () => window.removeEventListener("popstate", onPop);
-  }, []);
+  }, [desfazerEntrada]);
+
+  useEffect(() => {
+    if (camada) return;
+    quemAbriuRef.current?.focus({ preventScroll: true });
+    quemAbriuRef.current = null;
+  }, [camada]);
+
   // Se o vídeo do produto falhar ao carregar, cai de volta para a imagem.
   const [videoFailed, setVideoFailed] = useState(false);
   // Expande a área de mídia (imagem ou vídeo) para vê-la inteira — empurra o
@@ -268,29 +184,13 @@ export default function ExtrasDialog({
   // Tap vs swipe horizontal no backdrop (ADR-0004): tap fecha, swipe troca item.
   const backdropRef = useRef<{ startX: number; startY: number } | null>(null);
 
-  // Ao trocar de imagem, limpa a plaquinha escolhida se ela não for do grupo novo.
-  const handlePlaquinhaPage = (page: number) => {
-    setPlaquinhaPage(page);
-    setExtras((prev) => {
-      if (!prev.plaquinha) return prev;
-      const pageOptions = PLAQUINHA_OPTIONS_BY_GROUP[
-        PLAQUINHA_IMAGES[page].grupo
-      ] as readonly string[];
-      if (!pageOptions.includes(prev.plaquinha))
-        return { ...prev, plaquinha: null };
-      return prev;
-    });
-  };
-
   const isOpen = product !== null;
 
   useEffect(() => {
     if (!isOpen) return;
     setExtras(EMPTY_EXTRAS);
     setVariant(product?.variants?.[0] ?? null); // volta à variante default ao abrir/trocar
-    setPlaquinhaPage(0);
-    setBalaoPage(0);
-    setZoom(null);
+    setCamada(null);
     setVideoFailed(false);
     setMediaExpanded(true); // abre sempre com a mídia em tamanho cheio
 
@@ -330,21 +230,21 @@ export default function ExtrasDialog({
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
-      // Com a imagem ampliada aberta, o Esc fecha só o lightbox (tratado lá).
-      if (zoom) return;
+      // Com uma camada aberta, o Esc fecha só ela (tratado lá).
+      if (camada) return;
       onDismiss();
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
-  }, [onDismiss, zoom]);
+  }, [onDismiss, camada]);
 
   // Setas ←/→ trocam de produto (ADR-0004). Ignora quando o foco está num
-  // controle de formulário (senão sequestra a troca de opção do <select>) e
-  // quando a imagem ampliada está aberta.
+  // controle de formulário (senão sequestra o cursor do texto) e quando há uma
+  // camada aberta.
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
-      if (zoom) return;
+      if (camada) return;
       const tag = (document.activeElement?.tagName ?? "").toUpperCase();
       if (tag === "SELECT" || tag === "INPUT" || tag === "TEXTAREA") return;
       if (e.key === "ArrowLeft" && prevProduct && onSelect) {
@@ -357,7 +257,7 @@ export default function ExtrasDialog({
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
-  }, [prevProduct, nextProduct, onSelect, zoom]);
+  }, [prevProduct, nextProduct, onSelect, camada]);
 
   useEffect(() => {
     document.body.style.overflow = isOpen ? "hidden" : "";
@@ -511,8 +411,15 @@ export default function ExtrasDialog({
       tagPersonalizada: val ? false : p.tagPersonalizada,
       balao: exclusive && val ? null : p.balao,
     }));
-    const page = PLAQUINHA_IMAGES.findIndex((i) => i.opcao === val);
-    if (val && page >= 0) setPlaquinhaPage(page);
+  };
+
+  const handleBalao = (val: BalaoOption | null) => {
+    setExtras((p) => ({
+      ...p,
+      balao: val,
+      plaquinha: exclusive && val ? null : p.plaquinha,
+      tagPersonalizada: exclusive && val ? false : p.tagPersonalizada,
+    }));
   };
 
   const handleTagPersonalizada = (checked: boolean) => {
@@ -585,13 +492,13 @@ export default function ExtrasDialog({
               type="button"
               className="bed__img-btn"
               aria-label={`Ampliar imagem de ${product.name}`}
-              onClick={() => {
+              onClick={(e) => {
                 // Se foi arraste (redimensionou), não abre o zoom.
                 if (didDragRef.current) {
                   didDragRef.current = false;
                   return;
                 }
-                openZoom({ src: media, alt: product.name });
+                abrirZoom({ src: media, alt: product.name }, e.currentTarget);
               }}
             >
               <img
@@ -651,8 +558,7 @@ export default function ExtrasDialog({
           </button>
 
           {/* Navegação entre itens (ADR-0004) — setas nas bordas da mídia; somem
-              nas pontas (prev/next null). Distintas das setas do carrossel de
-              plaquinha, que ficam no corpo. */}
+              nas pontas (prev/next null). */}
           {prevProduct && onSelect && (
             <button
               type="button"
@@ -754,7 +660,7 @@ export default function ExtrasDialog({
               </div>
 
               {/* Reference image */}
-              <RefImage src="/images/cartao.jpeg" alt="Cartão" onZoom={openZoom} />
+              <RefImage src="/images/cartao.jpeg" alt="Cartão" onZoom={abrirZoom} />
 
               {/* Tipo de cartão — botões segmentados (estilo das variantes). Sem
                   default e sem seleção forçada: clicar no ativo desmarca. */}
@@ -838,7 +744,7 @@ export default function ExtrasDialog({
               <RefImage
                 src="/images/polaroide.jpeg"
                 alt="Polaroides"
-                onZoom={openZoom}
+                onZoom={abrirZoom}
               />
 
               <label className="bed__check-row">
@@ -870,50 +776,14 @@ export default function ExtrasDialog({
                 </span>
               </div>
 
-              {/* Carousel — controlled by balaoPage. Área mais alta que a da
-                  plaquinha: os balões são retratos e o 16/9 cortava o topo. */}
-              <ImageCarousel
-                images={BALAO_IMAGES}
-                current={balaoPage}
-                onChange={setBalaoPage}
-                onZoom={openZoom}
-                className="plaq-carousel--balao"
+              <BotaoDeAdicional
+                ref={botaoBalaoRef}
+                rotulo="balão"
+                escolhido={BALOES.find((b) => b.nome === extras.balao) ?? null}
+                exemplo={BALAO_EXEMPLO}
+                total={BALOES.length}
+                onAbrir={() => abrirCamada({ tipo: "balao" }, botaoBalaoRef.current)}
               />
-
-              <div className="bed__select-row">
-                <select
-                  className="bed__select"
-                  value={extras.balao ?? ""}
-                  onChange={(e) => {
-                    const val = e.target.value
-                      ? (e.target.value as BalaoOption)
-                      : null;
-                    setExtras((p) => ({
-                      ...p,
-                      balao: val,
-                      plaquinha: exclusive && val ? null : p.plaquinha,
-                      tagPersonalizada:
-                        exclusive && val ? false : p.tagPersonalizada,
-                    }));
-                  }}
-                >
-                  <option value="">— Não quero balão —</option>
-                  {BALAO_DISPLAY_OPTIONS.map((opt) => (
-                    <option key={opt} value={opt}>
-                      {opt}
-                    </option>
-                  ))}
-                </select>
-                {extras.balao && (
-                  <button
-                    className="bed__clear-btn"
-                    onClick={() => setExtras((p) => ({ ...p, balao: null }))}
-                    aria-label="Remover balão"
-                  >
-                    ✕
-                  </button>
-                )}
-              </div>
             </div>
           )}
 
@@ -927,44 +797,14 @@ export default function ExtrasDialog({
               </span>
             </div>
 
-            {/* Carousel — controlled by plaquinhaPage */}
-            <ImageCarousel
-              images={PLAQUINHA_IMAGES}
-              current={plaquinhaPage}
-              onChange={handlePlaquinhaPage}
-              onZoom={openZoom}
-              dotLabel={(i) => `Ver ${PLAQUINHA_IMAGES[i].alt}`}
+            <BotaoDeAdicional
+              ref={botaoPlaquinhaRef}
+              rotulo="plaquinha"
+              escolhido={PLAQUINHAS.find((p) => p.nome === extras.plaquinha) ?? null}
+              exemplo={PLAQUINHA_EXEMPLO}
+              total={PLAQUINHAS.length}
+              onAbrir={() => abrirCamada({ tipo: "plaquinha" }, botaoPlaquinhaRef.current)}
             />
-
-            <div className="bed__select-row">
-              <select
-                className="bed__select"
-                value={extras.plaquinha ?? ""}
-                onChange={(e) =>
-                  handlePlaquinha(
-                    e.target.value ? (e.target.value as PlaquinhaOption) : null,
-                  )
-                }
-              >
-                <option value="">— Não quero plaquinha —</option>
-                {PLAQUINHA_OPTIONS_BY_GROUP[
-                  PLAQUINHA_IMAGES[plaquinhaPage].grupo
-                ].map((opt) => (
-                  <option key={opt} value={opt}>
-                    {opt}
-                  </option>
-                ))}
-              </select>
-              {extras.plaquinha && (
-                <button
-                  className="bed__clear-btn"
-                  onClick={() => setExtras((p) => ({ ...p, plaquinha: null }))}
-                  aria-label="Remover plaquinha"
-                >
-                  ✕
-                </button>
-              )}
-            </div>
           </div>
           )}
 
@@ -983,7 +823,7 @@ export default function ExtrasDialog({
               <RefImage
                 src="/images/tag-custom.jpeg"
                 alt="Plaquinha com tag personalizada"
-                onZoom={openZoom}
+                onZoom={abrirZoom}
               />
 
               <label className="bed__check-row">
@@ -1018,7 +858,7 @@ export default function ExtrasDialog({
               <RefImage
                 src="/images/chocolates.jpg"
                 alt="Opções de chocolate"
-                onZoom={openZoom}
+                onZoom={abrirZoom}
               />
 
               <p className="bed__section-hint">
@@ -1104,8 +944,33 @@ export default function ExtrasDialog({
         {/* /.bed__content */}
       </div>
 
-      {/* Imagem ampliada sobre o diálogo */}
-      <ImageLightbox image={zoom} onDismiss={closeZoom} />
+      {/* Camadas sobre o diálogo. Fora do `.bed`: o toque nelas não pode virar
+          gesto de arrastar a mídia. */}
+      <ImageLightbox
+        image={camada?.tipo === "zoom" ? camada.imagem : null}
+        onDismiss={fecharCamada}
+      />
+      {camada?.tipo === "plaquinha" && (
+        <SeletorDeAdicional
+          titulo="Plaquinha"
+          textoSemEscolha="Sem plaquinha"
+          itens={PLAQUINHAS}
+          escolhido={extras.plaquinha}
+          comBusca
+          onEscolher={handlePlaquinha}
+          onFechar={fecharCamada}
+        />
+      )}
+      {camada?.tipo === "balao" && (
+        <SeletorDeAdicional
+          titulo="Balão"
+          textoSemEscolha="Sem balão"
+          itens={BALOES}
+          escolhido={extras.balao}
+          onEscolher={handleBalao}
+          onFechar={fecharCamada}
+        />
+      )}
     </>
   );
 }

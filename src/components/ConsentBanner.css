@@ -1,5 +1,7 @@
 /* Banner de consentimento — fixo no rodapé, mobile-first.
-   Acima de qualquer overlay/FAB para nunca ficar inacessível. */
+   Acima de qualquer overlay/FAB para nunca ficar inacessível. Exceção aceita: o
+   popup de plaquinha e balão (SeletorDeAdicional) abre com showModal(), que fica
+   acima de qualquer z-index, e cobre o banner só enquanto está aberto. */
 .consent {
   position: fixed;
   left: 0;

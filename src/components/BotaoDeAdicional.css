@@ -1,0 +1,78 @@
+/* Botão de plaquinha / balão: texto à esquerda, miniatura à direita. */
+.botao-adicional {
+  box-sizing: border-box;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 9px 9px 12px;
+  border: 1px solid var(--color-border-input);
+  border-radius: 8px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s, color 0.15s;
+}
+
+.botao-adicional:focus-visible {
+  outline: 2px solid var(--brand-pink);
+  outline-offset: 2px;
+}
+
+.botao-adicional--escolhido {
+  border-color: var(--brand-pink);
+  background: #fdeef3;
+  color: var(--brand-pink-darker);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .botao-adicional:hover {
+    border-color: var(--brand-pink);
+  }
+}
+
+/* min-width: 0 + quebra de linha: nome comprido não estoura em 360 px. */
+.botao-adicional__texto {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  overflow-wrap: anywhere;
+}
+
+.botao-adicional__titulo {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.botao-adicional__detalhe {
+  font-size: 0.8125rem;
+  color: var(--color-text-muted);
+}
+
+.botao-adicional--escolhido .botao-adicional__detalhe {
+  color: var(--brand-pink-darker);
+}
+
+.botao-adicional__foto {
+  flex-shrink: 0;
+  width: 72px;
+  height: 72px;
+  border-radius: 6px;
+  object-fit: cover;
+  background: var(--color-surface-tint);
+}
+
+/* O balão fica na metade de cima da foto. */
+.botao-adicional--balao .botao-adicional__foto {
+  object-position: center 30%;
+}
+
+/* Arte recortada em fundo branco: aparece inteira, sem cortar. */
+.botao-adicional__foto--inteira {
+  object-fit: contain;
+  background: #fff;
+}

@@ -691,3 +691,29 @@ URL final, depois que a página carrega:
 
 **Alternativa rejeitada: middleware só para tirar o parâmetro.** O adendo 2, E, já o rejeitou pelo
 custo por pedido, e aqui o ganho seria só de aparência.
+
+## Adendo 4 — decisões de 2026-12-29
+
+Mesmo padrão dos adendos anteriores: **o texto acima permanece como está**. A escolha de plaquinha e
+balão, que era feita em `<select>` e carrosséis, passou a ser um popup com uma grade de fotos
+([`SeletorDeAdicional.tsx`](../../src/components/SeletorDeAdicional.tsx)). Isso alcança o D6 e o D7.
+
+### A — São duas as camadas que continuam client
+
+Ajusta o **D6**.
+
+**O problema.** O popup cobre o diálogo como o zoom, e o "voltar" do celular tem de fechar só ele.
+
+**Decisão.** O zoom e o seletor de plaquinha e balão continuam overlays client, **com o mesmo
+`pushState`** e a mesma regra de **preservar** o state:
+`{ ...window.history.state, camada: true }`. A marca deixa de ser do zoom e vale para a camada que
+estiver aberta, em [`ExtrasDialog.tsx`](../../src/components/ExtrasDialog.tsx). Continua sendo um
+ponto só onde o diálogo toca `history` na mão. A verificação em QA do D6 vale também para o seletor.
+
+### B — Os carrosséis não existem mais
+
+Ajusta o **D7**.
+
+**Decisão.** No lugar dos carrosséis de plaquinha e balão, o `next/image` vai na grade do seletor e
+nas miniaturas dos botões que o abrem
+([`BotaoDeAdicional.tsx`](../../src/components/BotaoDeAdicional.tsx)).
