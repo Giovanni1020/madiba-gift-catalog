@@ -7,6 +7,7 @@ import PromoBanner from "../components/PromoBanner";
 import { PRODUCTS } from "../data/products";
 import { CartProvider } from "./CartContext";
 import { HojeProvider } from "./HojeContext";
+import { ToastProvider } from "./ToastContext";
 import { criarPromocaoDeTeste } from "./promocaoDeTeste";
 
 // HTML do servidor (SSG): mesmo gerado com a promoção valendo, sai sem ela, porque
@@ -38,7 +39,9 @@ test("card e diálogo trazem o preço cheio e a imagem normal; nem selo, nem fai
 
   const card = renderizar(<ProductCard product={produto} onOpenExtras={nada} />);
   const dialogo = renderizar(
-    <ExtrasDialog product={produto} onClose={nada} onDismiss={nada} />,
+    <ToastProvider>
+      <ExtrasDialog product={produto} onClose={nada} onDismiss={nada} />
+    </ToastProvider>,
   );
   for (const html of [card, dialogo]) {
     expect(html).toContain(reais(produto.price));

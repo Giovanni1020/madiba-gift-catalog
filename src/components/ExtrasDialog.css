@@ -369,6 +369,12 @@
   pointer-events: none;
 }
 
+/* Arte recortada em fundo branco (retrato/quadrada): mostra inteira, sem cortar */
+.plaq-carousel__img--inteira {
+  object-fit: contain;
+  background: #fff;
+}
+
 .plaq-carousel__img--active {
   opacity: 1;
   pointer-events: auto;
@@ -509,7 +515,7 @@
   }
 }
 
-/* Polaroides — checkbox sim/não com o limite de fotos à direita */
+/* Polaroides e tag personalizada — checkbox sim/não (polaroides: limite à direita) */
 .bed__check-row {
   display: flex;
   align-items: center;

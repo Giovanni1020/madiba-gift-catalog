@@ -5,7 +5,7 @@ import {
   BuqueExtras,
   ChocolateOption,
   CHOCOLATE_OPTIONS,
-  PLAQUINHA_OPTIONS_BY_PAGE,
+  PLAQUINHA_OPTIONS_BY_GROUP,
   BalaoOption,
   PlaquinhaOption,
   EXTRAS_PRICES,
@@ -17,16 +17,34 @@ import {
 } from "../data/products";
 import { useCart } from "../context/CartContext";
 import { useHoje } from "../context/HojeContext";
+import { useToast } from "../context/ToastContext";
 import { track } from "../lib/analytics/metaPixel";
 import ImageLightbox from "./ImageLightbox";
 import "./ExtrasDialog.css";
 
 // ─── Image carousel (plaquinha / balão) ───────────────────────────────────────
 
-const PLAQUINHA_IMAGES = [
-  { src: "/images/plaquinhas1.jpg", alt: "Plaquinhas — página 1" },
-  { src: "/images/plaquinhas2.jpg", alt: "Plaquinhas — página 2" },
-  { src: "/images/plaquinhas3.jpg", alt: "Plaquinhas — página 3" },
+type CarouselImage = {
+  src: string;
+  alt: string;
+  inteira?: boolean; // mostra a arte inteira em vez de cortar para preencher
+};
+
+// `grupo` é o índice em PLAQUINHA_OPTIONS_BY_GROUP: define o que o select oferece
+// com a imagem na tela. `opcao` liga a imagem a um modelo só: escolher o modelo
+// no select leva o carrossel até ela.
+const PLAQUINHA_IMAGES: (CarouselImage & {
+  grupo: number;
+  opcao?: PlaquinhaOption;
+})[] = [
+  { src: "/images/tag-bailarina-loira.jpeg", alt: "Plaquinha Bailarina Loira", inteira: true, grupo: 0, opcao: "Bailarina Loira" },
+  { src: "/images/tag-bailarina-morena.jpeg", alt: "Plaquinha Bailarina Morena", inteira: true, grupo: 0, opcao: "Bailarina Morena" },
+  { src: "/images/tag-formatura-loira.jpeg", alt: "Plaquinha Formatura Loira", inteira: true, grupo: 0, opcao: "Formatura Loira" },
+  { src: "/images/tag-formatura-morena.jpeg", alt: "Plaquinha Formatura Morena", inteira: true, grupo: 0, opcao: "Formatura Morena" },
+  { src: "/images/tag-abc.jpeg", alt: "Plaquinha Formatura ABC", inteira: true, grupo: 0, opcao: "Formatura ABC" },
+  { src: "/images/plaquinhas1.jpg", alt: "Plaquinhas — página 1", grupo: 1 },
+  { src: "/images/plaquinhas2.jpg", alt: "Plaquinhas — página 2", grupo: 2 },
+  { src: "/images/plaquinhas3.jpg", alt: "Plaquinhas — página 3", grupo: 3 },
 ];
 
 // Balões disponíveis hoje — uma imagem por modelo. A tipagem (BALAO_OPTIONS)
@@ -72,7 +90,7 @@ function RefImage({
 }
 
 interface CarouselProps {
-  images: { src: string; alt: string }[];
+  images: CarouselImage[];
   current: number;
   onChange: (i: number) => void;
   onZoom: (img: ZoomImage) => void;
@@ -117,7 +135,7 @@ function ImageCarousel({
             src={img.src}
             alt={img.alt}
             loading="lazy"
-            className={`plaq-carousel__img${i === current ? " plaq-carousel__img--active" : ""}`}
+            className={`plaq-carousel__img${img.inteira ? " plaq-carousel__img--inteira" : ""}${i === current ? " plaq-carousel__img--active" : ""}`}
             onClick={() => i === current && onZoom({ src: img.src, alt: img.alt })}
           />
         ))}
@@ -180,6 +198,7 @@ const EMPTY_EXTRAS: BuqueExtras = {
   cartaoMensagem: "",
   chocolates: {},
   polaroides: false,
+  tagPersonalizada: false,
 };
 
 // Texto do cartão "em branco": limite curto e sem emoji (cabe no cartão físico).
@@ -200,6 +219,7 @@ export default function ExtrasDialog({
   onDismiss,
 }: Props) {
   const { addBuque } = useCart();
+  const { showToast } = useToast();
   const hoje = useHoje();
   const [extras, setExtras] = useState<BuqueExtras>(EMPTY_EXTRAS);
   // Variante escolhida (ADR-0005): default na 1ª (menor). null quando o produto não tem.
@@ -248,12 +268,14 @@ export default function ExtrasDialog({
   // Tap vs swipe horizontal no backdrop (ADR-0004): tap fecha, swipe troca item.
   const backdropRef = useRef<{ startX: number; startY: number } | null>(null);
 
-  // When the page changes, clear the plaquinha selection if it's not on the new page
+  // Ao trocar de imagem, limpa a plaquinha escolhida se ela não for do grupo novo.
   const handlePlaquinhaPage = (page: number) => {
     setPlaquinhaPage(page);
     setExtras((prev) => {
       if (!prev.plaquinha) return prev;
-      const pageOptions = PLAQUINHA_OPTIONS_BY_PAGE[page] as readonly string[];
+      const pageOptions = PLAQUINHA_OPTIONS_BY_GROUP[
+        PLAQUINHA_IMAGES[page].grupo
+      ] as readonly string[];
       if (!pageOptions.includes(prev.plaquinha))
         return { ...prev, plaquinha: null };
       return prev;
@@ -476,6 +498,36 @@ export default function ExtrasDialog({
   };
 
   if (!product) return null;
+
+  // Plaquinha comum e tag personalizada: só uma por item. Escolher uma remove a
+  // outra e avisa. Nas cestas (`exclusive`), qualquer uma também tira o balão.
+  const handlePlaquinha = (val: PlaquinhaOption | null) => {
+    if (val && extras.tagPersonalizada) {
+      showToast("Tag personalizada removida: só uma plaquinha por item.");
+    }
+    setExtras((p) => ({
+      ...p,
+      plaquinha: val,
+      tagPersonalizada: val ? false : p.tagPersonalizada,
+      balao: exclusive && val ? null : p.balao,
+    }));
+    const page = PLAQUINHA_IMAGES.findIndex((i) => i.opcao === val);
+    if (val && page >= 0) setPlaquinhaPage(page);
+  };
+
+  const handleTagPersonalizada = (checked: boolean) => {
+    if (checked && extras.plaquinha) {
+      showToast(
+        `Plaquinha "${extras.plaquinha}" removida: só uma plaquinha por item.`,
+      );
+    }
+    setExtras((p) => ({
+      ...p,
+      tagPersonalizada: checked,
+      plaquinha: checked ? null : p.plaquinha,
+      balao: exclusive && checked ? null : p.balao,
+    }));
+  };
 
   const inStock = product.inStock !== false;
   const extrasCost = extrasTotal(extras, product);
@@ -840,6 +892,8 @@ export default function ExtrasDialog({
                       ...p,
                       balao: val,
                       plaquinha: exclusive && val ? null : p.plaquinha,
+                      tagPersonalizada:
+                        exclusive && val ? false : p.tagPersonalizada,
                     }));
                   }}
                 >
@@ -879,26 +933,23 @@ export default function ExtrasDialog({
               current={plaquinhaPage}
               onChange={handlePlaquinhaPage}
               onZoom={openZoom}
-              dotLabel={(i) => `Ver página ${i + 1}`}
+              dotLabel={(i) => `Ver ${PLAQUINHA_IMAGES[i].alt}`}
             />
 
             <div className="bed__select-row">
               <select
                 className="bed__select"
                 value={extras.plaquinha ?? ""}
-                onChange={(e) => {
-                  const val = e.target.value
-                    ? (e.target.value as PlaquinhaOption)
-                    : null;
-                  setExtras((p) => ({
-                    ...p,
-                    plaquinha: val,
-                    balao: exclusive && val ? null : p.balao,
-                  }));
-                }}
+                onChange={(e) =>
+                  handlePlaquinha(
+                    e.target.value ? (e.target.value as PlaquinhaOption) : null,
+                  )
+                }
               >
                 <option value="">— Não quero plaquinha —</option>
-                {PLAQUINHA_OPTIONS_BY_PAGE[plaquinhaPage].map((opt) => (
+                {PLAQUINHA_OPTIONS_BY_GROUP[
+                  PLAQUINHA_IMAGES[plaquinhaPage].grupo
+                ].map((opt) => (
                   <option key={opt} value={opt}>
                     {opt}
                   </option>
@@ -915,6 +966,42 @@ export default function ExtrasDialog({
               )}
             </div>
           </div>
+          )}
+
+          {/* ── Tag personalizada (é uma plaquinha: segue showPlaquinha) ── */}
+          {showPlaquinha && (
+            <div className="bed__section">
+              <div className="bed__section-header">
+                <h3 className="bed__section-title">
+                  Plaquinha com tag personalizada
+                </h3>
+                <span className="bed__section-price">
+                  {formatPrice(EXTRAS_PRICES.tagPersonalizada)}
+                </span>
+              </div>
+
+              <RefImage
+                src="/images/tag-custom.jpeg"
+                alt="Plaquinha com tag personalizada"
+                onZoom={openZoom}
+              />
+
+              <label className="bed__check-row">
+                <input
+                  type="checkbox"
+                  className="bed__check"
+                  checked={!!extras.tagPersonalizada}
+                  onChange={(e) => handleTagPersonalizada(e.target.checked)}
+                />
+                <span className="bed__check-label">
+                  Quero tag personalizada
+                </span>
+              </label>
+
+              <p className="bed__section-hint bed__section-hint--disclaimer">
+                Imagem enviada em contato no WhatsApp ao concluir compra
+              </p>
+            </div>
           )}
 
           {/* ── Chocolates (só quando o buquê aceita: maxChocolates > 0) ── */}

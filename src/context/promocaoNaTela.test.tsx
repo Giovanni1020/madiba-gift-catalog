@@ -12,6 +12,7 @@ import { useFilter } from "../hooks/useFilter";
 import { track } from "../lib/analytics/metaPixel";
 import { CartProvider, useCart } from "./CartContext";
 import { HojeProvider } from "./HojeContext";
+import { ToastProvider } from "./ToastContext";
 import { criarPromocaoDeTeste } from "./promocaoDeTeste";
 
 jest.mock("../lib/analytics/metaPixel"); // automock: track vira jest.fn()
@@ -78,7 +79,9 @@ function montar(aberto: Product | null = null) {
     root.render(
       <HojeProvider>
         <CartProvider>
-          <Loja aberto={aberto} />
+          <ToastProvider>
+            <Loja aberto={aberto} />
+          </ToastProvider>
         </CartProvider>
       </HojeProvider>,
     ),

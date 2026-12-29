@@ -57,6 +57,7 @@ export function buildWhatsAppMessage(
     if (ex) {
       if (ex.balao) linhas.push(`    + Balão: ${ex.balao}`);
       if (ex.plaquinha) linhas.push(`    + Plaquinha: ${ex.plaquinha}`);
+      if (ex.tagPersonalizada) linhas.push(`    + Plaquinha com tag personalizada`);
       if (ex.polaroides) linhas.push(`    + Com polaroides`);
       if (ex.cartao === "pre_escrito") {
         linhas.push(`    + Cartão pré-escrito`);
