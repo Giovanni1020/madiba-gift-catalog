@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { CartProvider } from "./context/CartContext";
+import { HojeProvider } from "./context/HojeContext";
 import { ToastProvider } from "./context/ToastContext";
 import { PRODUCTS, Product } from "./data/products";
 import Header from "./components/Header";
@@ -159,17 +160,20 @@ function CatalogPage() {
 
 export default function App() {
   return (
-    <CartProvider>
-      {/* ToastProvider acima de CatalogPage: o aviso vive fora da troca de view
-          (catálogo↔checkout) e sobrevive ao retorno pós-envio do pedido. */}
-      <ToastProvider>
-        {/* Pré-carrega em background os vídeos dos destaques (irmão de CatalogPage
-            p/ sobreviver à troca catálogo↔checkout, que desmonta o catálogo). */}
-        <MediaPreloader />
-        <CatalogPage />
-        {/* Banner LGPD: liga Meta Pixel e Google Ads só após consentimento (opt-in). */}
-        <ConsentBanner />
-      </ToastProvider>
-    </CartProvider>
+    // Por fora do CartProvider: o carrinho também calcula preço com esta data.
+    <HojeProvider>
+      <CartProvider>
+        {/* ToastProvider acima de CatalogPage: o aviso vive fora da troca de view
+            (catálogo↔checkout) e sobrevive ao retorno pós-envio do pedido. */}
+        <ToastProvider>
+          {/* Pré-carrega em background os vídeos dos destaques (irmão de CatalogPage
+              p/ sobreviver à troca catálogo↔checkout, que desmonta o catálogo). */}
+          <MediaPreloader />
+          <CatalogPage />
+          {/* Banner LGPD: liga Meta Pixel e Google Ads só após consentimento (opt-in). */}
+          <ConsentBanner />
+        </ToastProvider>
+      </CartProvider>
+    </HojeProvider>
   );
 }

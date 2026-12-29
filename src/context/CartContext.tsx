@@ -7,6 +7,7 @@ import {
   basePrice,
 } from "../data/products";
 import { pushOverlayOnce, popOverlayOr } from "../overlayHistory";
+import { useHoje } from "./HojeContext";
 import { track } from "../lib/analytics/metaPixel";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
@@ -43,6 +44,7 @@ interface CartContextValue {
 const CartContext = createContext<CartContextValue | null>(null);
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
+  const hoje = useHoje();
   const [items, setItems] = useState<CartItem[]>([]);
   const [isOpen, setIsOpen] = useState(false);
 
@@ -74,12 +76,12 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       content_name: product.name,
       content_type: "product",
       content_category: product.category,
-      value: product.price / 100,
+      value: basePrice(product, null, hoje) / 100,
       currency: "BRL",
     });
     pushOverlayOnce();
     setIsOpen(true);
-  }, []);
+  }, [hoje]);
 
   const addBuque = useCallback(
     (product: Product, extras: BuqueExtras, variant?: ProductVariant) => {
@@ -89,13 +91,13 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         content_name: product.name,
         content_type: "product",
         content_category: product.category,
-        value: (basePrice(product, variant) + extrasTotal(extras, product)) / 100,
+        value: (basePrice(product, variant, hoje) + extrasTotal(extras, product)) / 100,
         currency: "BRL",
       });
       pushOverlayOnce();
       setIsOpen(true);
     },
-    [],
+    [hoje],
   );
 
   const removeItem = useCallback((index: number) => {
@@ -116,7 +118,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   const totalCount = items.reduce((sum, i) => sum + i.quantity, 0);
   const totalPrice = items.reduce((sum, i) => {
-    const base = basePrice(i.product, i.variant) * i.quantity;
+    const base = basePrice(i.product, i.variant, hoje) * i.quantity;
     const extra = i.extras ? extrasTotal(i.extras, i.product) * i.quantity : 0;
     return sum + base + extra;
   }, 0);

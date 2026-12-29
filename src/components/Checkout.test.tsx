@@ -3,6 +3,7 @@ import { createRoot, Root } from "react-dom/client";
 import { test, expect, beforeEach, afterEach, jest } from "@jest/globals";
 import Checkout from "./Checkout";
 import { CartProvider } from "../context/CartContext";
+import { HojeProvider } from "../context/HojeContext";
 import type { CheckoutForm } from "../hooks/useCheckoutForm";
 
 // Sem isto o React avisa que o ambiente não suporta act(...).
@@ -51,9 +52,11 @@ let root: Root;
 function montar(tipo: CheckoutForm["tipo"]) {
   act(() => {
     root.render(
-      <CartProvider>
-        <Checkout form={formFalso(tipo)} onClose={nada} onSent={nada} />
-      </CartProvider>,
+      <HojeProvider>
+        <CartProvider>
+          <Checkout form={formFalso(tipo)} onClose={nada} onSent={nada} />
+        </CartProvider>
+      </HojeProvider>,
     );
   });
 }

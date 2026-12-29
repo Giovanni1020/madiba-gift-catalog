@@ -3,6 +3,7 @@ import { renderToString } from "react-dom/server";
 import { test, expect } from "@jest/globals";
 import Checkout from "./Checkout";
 import { CartProvider } from "../context/CartContext";
+import { HojeProvider } from "../context/HojeContext";
 import type { CheckoutForm } from "../hooks/useCheckoutForm";
 
 // HTML do servidor (SSG): o relógio ali é o do dia da build, então nenhuma data
@@ -35,9 +36,11 @@ test.each(["entrega", "retirada"] as const)(
   "%s: o HTML do servidor não traz min nem max no campo de data",
   (tipo) => {
     const html = renderToString(
-      <CartProvider>
-        <Checkout form={formFalso(tipo)} onClose={nada} onSent={nada} />
-      </CartProvider>,
+      <HojeProvider>
+        <CartProvider>
+          <Checkout form={formFalso(tipo)} onClose={nada} onSent={nada} />
+        </CartProvider>
+      </HojeProvider>,
     );
     const input = html.match(/<input[^>]*type="date"[^>]*>/)?.[0];
     expect(input).toBeDefined();

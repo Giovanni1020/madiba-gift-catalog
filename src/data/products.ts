@@ -24,6 +24,7 @@ export interface ProductPromo {
 export interface Product {
   id: number;
   name: string;
+  slug: string; // vira a URL `/produto/<slug>`; não muda depois que essa rota estiver no ar
   description: string;
   price: number; // em centavos BRL, ex: 7990 = R$79,90. Com `variants`, é o "a partir de" (menor variante).
   category: Category;
@@ -177,8 +178,8 @@ export function extrasTotal(extras: BuqueExtras, product: Product): number {
 // senão o total diverge quando há variantes.
 export function basePrice(
   product: Product,
-  variant?: ProductVariant | null,
-  today: string = todayISO(),
+  variant: ProductVariant | null | undefined,
+  today: string | null,
 ): number {
   return variant?.price ?? activePromo(product, today)?.price ?? product.price;
 }
@@ -188,8 +189,8 @@ export function basePrice(
 // aparece num lugar e não no outro — ou sobrevive ao fim da promoção.
 export function baseImage(
   product: Product,
-  variant?: ProductVariant | null,
-  today: string = todayISO(),
+  variant: ProductVariant | null | undefined,
+  today: string | null,
 ): string {
   return variant?.image ?? activePromo(product, today)?.image ?? product.image;
 }
@@ -197,7 +198,7 @@ export function baseImage(
 // Preço "a partir de" para o card: a menor variante, ou o próprio price quando não há.
 export function priceFrom(
   product: Product,
-  today: string = todayISO(),
+  today: string | null,
 ): number {
   if (!product.variants?.length)
     return activePromo(product, today)?.price ?? product.price;
@@ -205,12 +206,14 @@ export function priceFrom(
 }
 
 // ─── Promoções ───────────────────────────────────────────────────────────────
-// Funções PURAS: recebem o "hoje" como parâmetro (default só por conveniência
-// nos componentes). Datas em ISO `YYYY-MM-DD` comparam lexicograficamente, o
+// Funções PURAS: recebem o "hoje" SEMPRE de quem chama (nos componentes, de
+// useHoje()), sem valor padrão: quem mostra e quem cobra usam a mesma data
+// (ADR-0009, adendo 3, B). `null` = ainda sem data, e sem data não há promoção.
+// Datas em ISO `YYYY-MM-DD` comparam lexicograficamente, o
 // que dispensa parser e fuso horário.
 
 // "Hoje" no calendário LOCAL do visitante, em ISO. É o relógio do cliente, não
-// do servidor: o build é estático, então a promoção vira/cai no render.
+// do servidor. Só o HojeContext chama esta função; o resto do app usa useHoje().
 export function todayISO(now: Date = new Date()): string {
   const y = now.getFullYear();
   const m = String(now.getMonth() + 1).padStart(2, "0");
@@ -225,10 +228,10 @@ export function todayISO(now: Date = new Date()): string {
 // carrinho não aplica.
 export function activePromo(
   product: Product,
-  today: string = todayISO(),
+  today: string | null,
 ): ProductPromo | null {
   const { promo, variants } = product;
-  if (!promo || variants?.length) return null;
+  if (!today || !promo || variants?.length) return null;
   return today <= promo.expiresAt ? promo : null;
 }
 
@@ -236,8 +239,9 @@ export function activePromo(
 // Ambas as datas são lidas como UTC, então o horário de verão não desloca a conta.
 export function promoDaysLeft(
   promo: ProductPromo,
-  today: string = todayISO(),
+  today: string | null,
 ): number {
+  if (!today) return 0;
   const DIA_MS = 86_400_000;
   const fim = Date.parse(`${promo.expiresAt}T00:00:00Z`);
   const hoje = Date.parse(`${today}T00:00:00Z`);
@@ -271,6 +275,7 @@ export const PRODUCTS: Product[] = [
   {
     id: 40,
     name: "Buquê 1 Rosa Importada",
+    slug: "buque-1-rosa-importada",
     description:
       "Buquê com 1 rosa importada, baby breath e folhagem, embrulho temático com laço.",
     price: 4990,
@@ -283,6 +288,7 @@ export const PRODUCTS: Product[] = [
   {
     id: 45,
     name: "Buquê 1 Rosa Nacional",
+    slug: "buque-1-rosa-nacional",
     description:
       "Buquê com 1 rosa nacional, baby breath, solidago e folhagem, embrulho temático com laço.",
     price: 3990,
@@ -295,6 +301,7 @@ export const PRODUCTS: Product[] = [
   {
     id: 3,
     name: "Buquê 3 Rosas Cor de Rosa",
+    slug: "buque-3-rosas-cor-de-rosa",
     description:
       "Buquê com 3 rosas cor de rosa, baby breath e folhagem, embrulho temático com laço.",
     price: 8990,
@@ -307,6 +314,7 @@ export const PRODUCTS: Product[] = [
   {
     id: 4,
     name: "Buquê 5 Rosas Importadas",
+    slug: "buque-5-rosas-importadas",
     description:
       "Buquê com 5 rosas vermelhas importadas e folhagem verde, embrulho vermelho elegante.",
     price: 15490,
@@ -320,6 +328,7 @@ export const PRODUCTS: Product[] = [
   {
     id: 6,
     name: "Buquê 3 Rosas Vermelhas Importadas",
+    slug: "buque-3-rosas-vermelhas-importadas",
     description:
       "Buquê com 3 rosas vermelhas importadas, baby breath e folhagem, embrulho vermelho.",
     price: 11990,
@@ -331,6 +340,7 @@ export const PRODUCTS: Product[] = [
   {
     id: 47,
     name: "Buquê 5 Rosas Nacionais",
+    slug: "buque-5-rosas-nacionais",
     description:
       "Buquê com 5 rosas vermelhas nacionais, baby breath e folhagem, embrulho temático com laço.",
     price: 12490,
@@ -347,6 +357,7 @@ export const PRODUCTS: Product[] = [
   {
     id: 41,
     name: "Buquê 3 Rosas Nacionais",
+    slug: "buque-3-rosas-nacionais",
     description:
       "Buquê com 3 rosas vermelhas nacionais, baby breath e folhagem, embrulho temático com laço.",
     price: 8990,
@@ -358,6 +369,7 @@ export const PRODUCTS: Product[] = [
   {
     id: 38,
     name: "Buquê de Lírio Oriental Rosa",
+    slug: "buque-de-lirio-oriental-rosa",
     description:
       "Buquê estilo coreano feito de lírio oriental rosa e alstroemélias rosas, montado em espuma floral hidratada.",
     note: "Obs: pode haver variação na cor das alstroemélias e/ou na embalagem.",
@@ -369,6 +381,7 @@ export const PRODUCTS: Product[] = [
   {
     id: 39,
     name: "Buquê de Flores do Campo",
+    slug: "buque-de-flores-do-campo",
     description:
       "Feito com flores variadas e coloridas, de acordo com a disponibilidade do dia.",
     note: "Obs: a embalagem/folhagem podem variar.",
@@ -380,6 +393,7 @@ export const PRODUCTS: Product[] = [
   {
     id: 59,
     name: "Buquê Van Gogh - Noite Estrelada",
+    slug: "buque-van-gogh-noite-estrelada",
     description:
       'Buquê inspirado em "A Noite Estrelada", de Van Gogh, com embrulho temático da obra.',
     price: 11490,
@@ -392,6 +406,7 @@ export const PRODUCTS: Product[] = [
   {
     id: 36,
     name: "Buquê 10 Rosas Importadas",
+    slug: "buque-10-rosas-importadas",
     description:
       "Buquê com 10 rosas importadas, baby breath e folhagem, embrulho elegante com laço.",
     price: 30490,
@@ -403,6 +418,7 @@ export const PRODUCTS: Product[] = [
   {
     id: 7,
     name: "Buquê Medelin",
+    slug: "buque-medelin",
     description:
       "Buquê com 3 rosas vermelhas importadas e 1 girassol, solidago, baby breath, embrulho preto e dourado.",
     price: 13490,
@@ -416,6 +432,7 @@ export const PRODUCTS: Product[] = [
   {
     id: 21,
     name: "Buquê Girassol Tradicional",
+    slug: "buque-girassol-tradicional",
     description:
       "Buquê de girassóis com baby breath e folhagem, embrulho temático com laço.",
     price: 7990, // "a partir de" = menor variante (2 girassóis)
@@ -449,6 +466,7 @@ export const PRODUCTS: Product[] = [
   {
     id: 25,
     name: "Buquê 1 Girassol com Mosquitinho Azul",
+    slug: "buque-1-girassol-com-mosquitinho-azul",
     description:
       "Buquê com 1 girassol e mosquitinho azul, embrulho temático com laço.",
     price: 6990,
@@ -461,6 +479,7 @@ export const PRODUCTS: Product[] = [
   {
     id: 26,
     name: "Buquê Alstroemélias Rosas",
+    slug: "buque-alstroemelias-rosas",
     description:
       "Buquê de alstroemélias rosas (astromélias), embrulho temático com laço.",
     note: "Obs: a embalagem/folhagem podem variar.",
@@ -472,6 +491,7 @@ export const PRODUCTS: Product[] = [
   {
     id: 27,
     name: "Buquê Alstroemélias Laranjas",
+    slug: "buque-alstroemelias-laranjas",
     description:
       "Buquê de alstroemélias laranjas (astromélias), embrulho temático com laço.",
     note: "Obs: a embalagem/folhagem podem variar.",
@@ -483,6 +503,7 @@ export const PRODUCTS: Product[] = [
   {
     id: 63,
     name: "Buquê Alstroemélias Azuis",
+    slug: "buque-alstroemelias-azuis",
     description:
       "Buquê de alstroemélias azuis (astromélias), embrulho temático com laço.",
     note: "Obs: a embalagem/folhagem podem variar.",
@@ -495,6 +516,7 @@ export const PRODUCTS: Product[] = [
   {
     id: 34,
     name: "Buquê Girassol",
+    slug: "buque-girassol",
     description: "Buquê com 1 girassol, embrulho temático com laço.",
     note: "Obs: a embalagem/folhagem podem variar.",
     price: 4990,
@@ -506,6 +528,7 @@ export const PRODUCTS: Product[] = [
   {
     id: 44,
     name: "Buquê de Letras",
+    slug: "buque-de-letras",
     description:
       "Buquê com 15 a 17 rosas importadas e letra feita com flores naturais.",
     price: 49990,
@@ -519,6 +542,7 @@ export const PRODUCTS: Product[] = [
   {
     id: 48,
     name: "Buquê da Princesa Jasmine",
+    slug: "buque-da-princesa-jasmine",
     description:
       "Buquê com 1 gérbera amarela, mosquitinho e samambaia, embrulho azul e branco com laço e plaquinha da princesa Jasmine.",
     price: 5490,
@@ -534,6 +558,7 @@ export const PRODUCTS: Product[] = [
   {
     id: 49,
     name: "Buquê da Princesa Cinderela",
+    slug: "buque-da-princesa-cinderela",
     description:
       "Buquê com 1 gérbera branca, mosquitinho e samambaia, embrulho azul com laço e plaquinha da princesa Cinderela.",
     price: 5490,
@@ -549,6 +574,7 @@ export const PRODUCTS: Product[] = [
   {
     id: 50,
     name: "Buquê da Princesa Moana",
+    slug: "buque-da-princesa-moana",
     description:
       "Buquê com 1 gérbera laranja, mosquitinho e samambaia, embrulho branco e verde com laço e plaquinha da princesa Moana.",
     price: 5490,
@@ -564,6 +590,7 @@ export const PRODUCTS: Product[] = [
   {
     id: 51,
     name: "Buquê da Princesa Branca de Neve",
+    slug: "buque-da-princesa-branca-de-neve",
     description:
       "Buquê com 1 gérbera amarela, mosquitinho e samambaia, embrulho branco e azul com laço e plaquinha da princesa Branca de Neve.",
     price: 5490,
@@ -579,6 +606,7 @@ export const PRODUCTS: Product[] = [
   {
     id: 52,
     name: "Buquê da Princesa Ariel",
+    slug: "buque-da-princesa-ariel",
     description:
       "Buquê com 1 gérbera vermelha, mosquitinho e folhagem, embrulho vermelho e branco com laço e plaquinha da princesa Ariel.",
     price: 5490,
@@ -594,6 +622,7 @@ export const PRODUCTS: Product[] = [
   {
     id: 53,
     name: "Buquê da Princesa Rapunzel",
+    slug: "buque-da-princesa-rapunzel",
     description:
       "Buquê com 1 gérbera rosa, mosquitinho e samambaia, embrulho rosa e branco com laço e plaquinha da princesa Rapunzel.",
     price: 5490,
@@ -610,6 +639,7 @@ export const PRODUCTS: Product[] = [
   {
     id: 60,
     name: "Buquê Bailarina",
+    slug: "buque-bailarina",
     description:
       "Buquê com flores e folhagem, embrulho temático com laço e bailarina decorativa.",
     price: 4990,
@@ -625,6 +655,7 @@ export const PRODUCTS: Product[] = [
   {
     id: 61,
     name: "Buquê Colors",
+    slug: "buque-colors",
     description:
       "Buquê com 5 rosas nacionais coloridas, baby breath e folhagem, embrulho temático com laço.",
     price: 12490,
@@ -637,6 +668,7 @@ export const PRODUCTS: Product[] = [
   {
     id: 62,
     name: "Buquê Formatura",
+    slug: "buque-formatura",
     description:
       "Buquê temático de formatura com flores e folhagem, embrulho temático com laço.",
     price: 7990,
@@ -651,6 +683,7 @@ export const PRODUCTS: Product[] = [
   {
     id: 22,
     name: "Cartão Buquê",
+    slug: "cartao-buque",
     description:
       "Cartão em formato de buquê com mensagem, embrulho temático com laço.",
     price: 6490,
@@ -662,6 +695,7 @@ export const PRODUCTS: Product[] = [
   {
     id: 42,
     name: "Solitário de Rosa",
+    slug: "solitario-de-rosa",
     description: "Rosa solitária com folhagem, embrulho temático com laço.",
     price: 2290,
     category: "buques",
@@ -677,6 +711,7 @@ export const PRODUCTS: Product[] = [
   {
     id: 8,
     name: "Buquê 1 Rosa de Cetim + 6 Sonho de Valsa",
+    slug: "buque-1-rosa-de-cetim-6-sonho-de-valsa",
     description:
       "Buquê com 1 rosa de cetim e 6 bombons Sonho de Valsa, embrulho temático com laço.",
     price: 3990,
@@ -686,6 +721,7 @@ export const PRODUCTS: Product[] = [
   {
     id: 9,
     name: "Buquê 1 Rosa de Cetim + 3 Ouro Branco e 3 Sonho de Valsa",
+    slug: "buque-1-rosa-de-cetim-3-ouro-branco-e-3-sonho-de-valsa",
     description:
       "Buquê com 1 rosa de cetim, 3 Ouro Branco e 3 Sonho de Valsa, embrulho temático com laço.",
     price: 3990,
@@ -695,6 +731,7 @@ export const PRODUCTS: Product[] = [
   {
     id: 10,
     name: "Buquê 1 Rosa de Cetim + 6 Ouro Branco",
+    slug: "buque-1-rosa-de-cetim-6-ouro-branco",
     description:
       "Buquê com 1 rosa de cetim e 6 bombons Ouro Branco, embrulho temático com laço.",
     price: 3990,
@@ -704,6 +741,7 @@ export const PRODUCTS: Product[] = [
   {
     id: 11,
     name: "Buquê 1 Rosa de Cetim + 7 Ferrero Rocher",
+    slug: "buque-1-rosa-de-cetim-7-ferrero-rocher",
     description:
       "Buquê com 1 rosa de cetim e 7 Ferrero Rocher, embrulho vermelho com laço.",
     price: 5990,
@@ -713,6 +751,7 @@ export const PRODUCTS: Product[] = [
   {
     id: 12,
     name: "Buquê 1 Rosa de Cetim + 7 Rafaello",
+    slug: "buque-1-rosa-de-cetim-7-rafaello",
     description: "Buquê com 1 rosa de cetim e 7 Rafaello, embrulho com laço.",
     price: 4990,
     category: "buques-cetim",
@@ -721,6 +760,7 @@ export const PRODUCTS: Product[] = [
   {
     id: 35,
     name: "Buquê Amor Eterno",
+    slug: "buque-amor-eterno",
     description: "Contém: 1 balão Te Amo, 3 rosas de cetim, 8 Sonho de Valsa.",
     price: 6990,
     category: "buques-cetim",
@@ -731,6 +771,7 @@ export const PRODUCTS: Product[] = [
   {
     id: 43,
     name: "Buquê Amor Eterno Rosa",
+    slug: "buque-amor-eterno-rosa",
     description:
       "Contém: 1 balão Com Carinho, 3 rosas de cetim rosa, 4 Ouro Branco e 4 Sonho de Valsa.",
     price: 6990,
@@ -742,6 +783,7 @@ export const PRODUCTS: Product[] = [
   {
     id: 23,
     name: "Buquê Angel",
+    slug: "buque-angel",
     description:
       "Buquê Angel com 4 sonhos de valsa, 2 ouro branco e 2 kit-kat.",
     price: 6990,
@@ -752,6 +794,7 @@ export const PRODUCTS: Product[] = [
   {
     id: 24,
     name: "Buquê Stitch",
+    slug: "buque-stitch",
     description:
       "Buquê Stitch com 4 sonhos de valsa, 2 ouro branco e 2 bis extra.",
     price: 6990,
@@ -763,6 +806,7 @@ export const PRODUCTS: Product[] = [
   {
     id: 1,
     name: "Box for Man",
+    slug: "box-for-man",
     description:
       "Contém: 1 cerveja imigração, 1 cerveja Corona, Ferrero Rocher c3, 1 Pringles, baldinho de metal.",
     price: 7990,
@@ -773,6 +817,7 @@ export const PRODUCTS: Product[] = [
   {
     id: 2,
     name: "Box for Lovers",
+    slug: "box-for-lovers",
     description:
       "Contém: pelúcia, 1 vinho chileno, castanha, torradinha, 2 KitKat, Nutella, Ferrero Rocher c/4, caixa MDF.",
     note: "Obs: pelúcia pode variar da imagem.",
@@ -785,6 +830,7 @@ export const PRODUCTS: Product[] = [
   {
     id: 13,
     name: "Cesta Te Amo",
+    slug: "cesta-te-amo",
     description:
       "Contém: 1 pelúcia GG, 2 KitKat, 1 Nutella 140g, Ferrero Rocher c/3.",
     note: "Obs: pelúcia pode variar da imagem.",
@@ -796,6 +842,7 @@ export const PRODUCTS: Product[] = [
   {
     id: 14,
     name: "Cesta Love",
+    slug: "cesta-love",
     description:
       "Contém: 1 pelúcia G, 1 KitKat, 1 Nutella 140g, Ferrero Rocher c/3, 1 Kinder Bueno.",
     note: "Obs: pelúcia pode variar da imagem.",
@@ -807,6 +854,7 @@ export const PRODUCTS: Product[] = [
   {
     id: 15,
     name: "Cesta Encanto",
+    slug: "cesta-encanto",
     description:
       "Contém: 1 pelúcia M, 1 balão coração, 1 KitKat e 15 itens diversos.",
     note: "Obs: pelúcia pode variar da imagem.",
@@ -819,6 +867,7 @@ export const PRODUCTS: Product[] = [
   {
     id: 16,
     name: "Box Você é Especial",
+    slug: "box-voce-e-especial",
     description:
       "Contém: 1 pelúcia G, 1 balão coração, 1 KitKat, 2 bombons, Ferrero Rocher c/3.",
     note: "Obs: pelúcia pode variar da imagem.",
@@ -831,6 +880,7 @@ export const PRODUCTS: Product[] = [
   {
     id: 17,
     name: "Box 5",
+    slug: "box-5",
     description:
       "Contém: 1 pelúcia M, 1 balão coração, 3 rosas, Ferrero Rocher c/4, 1 Kinder Bueno.",
     note: "Obs: pelúcia pode variar da imagem.",
@@ -844,6 +894,7 @@ export const PRODUCTS: Product[] = [
   {
     id: 18,
     name: "Box 6",
+    slug: "box-6",
     description:
       "Contém: 1 pelúcia G, 1 balão coração, 3 rosas, Ferrero Rocher c/8, 1 Kinder Bueno, 1 Nutella, 2 Bis Extra.",
     note: "Obs: pelúcia pode variar da imagem.",
@@ -857,6 +908,7 @@ export const PRODUCTS: Product[] = [
   {
     id: 19,
     name: "Box Café da Manhã",
+    slug: "box-cafe-da-manha",
     description: "Contém um mix de 30 itens de café da manhã.",
     price: 7490,
     category: "cestas",
@@ -866,6 +918,7 @@ export const PRODUCTS: Product[] = [
   {
     id: 31,
     name: "Mini Cesta Café da Manhã",
+    slug: "mini-cesta-cafe-da-manha",
     description: "Contém: 30 itens de café da manhã.",
     price: 6990,
     category: "cestas",
@@ -875,6 +928,7 @@ export const PRODUCTS: Product[] = [
   {
     id: 32,
     name: "Box Mãe Amor Infinito",
+    slug: "box-mae-amor-infinito",
     description: "Contém: arranjo com 3 rosas, Ferrero Rocher c/8.",
     price: 11490,
     category: "cestas",
@@ -884,6 +938,7 @@ export const PRODUCTS: Product[] = [
   {
     id: 33,
     name: "Box Mulher Incrível",
+    slug: "box-mulher-incrivel",
     description: "Contém: arranjo com 3 rosas, trufas 195g.",
     price: 8990,
     category: "cestas",
@@ -894,6 +949,7 @@ export const PRODUCTS: Product[] = [
   {
     id: 20,
     name: "Box Com Carinho",
+    slug: "box-com-carinho",
     description: "Contém: 1 balão coração, arranjo com 2 rosas, trufas 55g.",
     price: 7490,
     category: "cestas",
@@ -905,6 +961,7 @@ export const PRODUCTS: Product[] = [
   {
     id: 57,
     name: "Caixa Coração MDF",
+    slug: "caixa-coracao-mdf",
     description:
       "Bandeja de coração em MDF com 10 bombons sortidos, embalada com celofane e laço.",
     price: 4490,
@@ -918,6 +975,7 @@ export const PRODUCTS: Product[] = [
   {
     id: 28,
     name: "Ferrero Rocher 3 Unidades",
+    slug: "ferrero-rocher-3-unidades",
     description: "Caixa com 3 Ferrero Rocher.",
     price: 1990,
     category: "doces",
@@ -926,6 +984,7 @@ export const PRODUCTS: Product[] = [
   {
     id: 29,
     name: "Ferrero Rocher 4 Unidades",
+    slug: "ferrero-rocher-4-unidades",
     description: "Caixa com 4 Ferrero Rocher.",
     price: 2490,
     category: "doces",
@@ -934,6 +993,7 @@ export const PRODUCTS: Product[] = [
   {
     id: 30,
     name: "Ferrero Rocher 8 Unidades",
+    slug: "ferrero-rocher-8-unidades",
     description: "Caixa com 8 Ferrero Rocher.",
     price: 4990,
     category: "doces",
@@ -944,6 +1004,7 @@ export const PRODUCTS: Product[] = [
   {
     id: 55,
     name: "Pelúcia 20cm",
+    slug: "pelucia-20cm",
     description: "Pelúcia de 20cm, consulte a disponibilidade no WhatsApp",
     price: 4000,
     category: "misc",
@@ -952,6 +1013,7 @@ export const PRODUCTS: Product[] = [
   {
     id: 56,
     name: "Pelúcia 30cm",
+    slug: "pelucia-30cm",
     description: "Pelúcia de 30cm, consulte a disponibilidade no WhatsApp",
     price: 5000,
     category: "misc",

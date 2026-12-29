@@ -4,6 +4,7 @@ import { createRoot } from "react-dom/client";
 import ProductCard from "./ProductCard";
 import FilterBar from "./FilterBar";
 import { CartProvider } from "../context/CartContext";
+import { HojeProvider } from "../context/HojeContext";
 import type { Product } from "../data/products";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -11,6 +12,7 @@ import type { Product } from "../data/products";
 const produto: Product = {
   id: 2,
   name: "Box for Lovers",
+  slug: "box-for-lovers",
   description: "",
   price: 18990,
   category: "cestas",
@@ -27,10 +29,12 @@ function renderizar(elemento: React.ReactElement) {
 test("cada card, disponível ou esgotado, tem a âncora product-card", () => {
   const nada = () => {};
   const { container, desmontar } = renderizar(
-    <CartProvider>
-      <ProductCard product={produto} onOpenExtras={nada} />
-      <ProductCard product={{ ...produto, id: 3, inStock: false }} onOpenExtras={nada} />
-    </CartProvider>,
+    <HojeProvider>
+      <CartProvider>
+        <ProductCard product={produto} onOpenExtras={nada} />
+        <ProductCard product={{ ...produto, id: 3, inStock: false }} onOpenExtras={nada} />
+      </CartProvider>
+    </HojeProvider>,
   );
 
   const ancoras = container.querySelectorAll('[data-testid="product-card"]');

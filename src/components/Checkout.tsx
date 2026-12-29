@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useCart } from "../context/CartContext";
+import { useHoje } from "../context/HojeContext";
 import { extrasTotal, basePrice } from "../data/products";
 import { CheckoutForm } from "../hooks/useCheckoutForm";
 import { buildWhatsAppMessage, buildWhatsAppUrl } from "./checkoutMessage";
@@ -195,6 +196,7 @@ interface CheckoutProps {
 
 export default function Checkout({ form, onClose, onSent }: CheckoutProps) {
   const { items, totalCount, totalPrice } = useCart();
+  const hoje = useHoje();
 
   // URL do WhatsApp do pedido recém-enviado. Enquanto setada, mostra o modal de
   // confirmação (o pedido só fecha de verdade ao enviar a msg lá); guarda a URL
@@ -272,13 +274,16 @@ export default function Checkout({ form, onClose, onSent }: CheckoutProps) {
   function handleSubmit() {
     const r = form.build();
     if (!r) return;
-    const msg = buildWhatsAppMessage({
-      itens: items,
-      total: totalPrice,
-      cliente: r.cliente,
-      entrega: r.entrega,
-      pagamento: r.pagamento,
-    });
+    const msg = buildWhatsAppMessage(
+      {
+        itens: items,
+        total: totalPrice,
+        cliente: r.cliente,
+        entrega: r.entrega,
+        pagamento: r.pagamento,
+      },
+      hoje,
+    );
     const url = buildWhatsAppUrl(STORE_PHONE, msg);
     // Sem noopener, a aba aberta poderia navegar o catálogo por window.opener.
     // Com ele o retorno é sempre null: não dá pra saber daqui se a aba abriu.
@@ -321,7 +326,7 @@ export default function Checkout({ form, onClose, onSent }: CheckoutProps) {
             const extras = item.extras
               ? extrasTotal(item.extras, item.product)
               : 0;
-            const unit = basePrice(item.product, item.variant) + extras;
+            const unit = basePrice(item.product, item.variant, hoje) + extras;
             return (
               <li key={i} className="checkout__item">
                 <span className="checkout__item-name">

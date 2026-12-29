@@ -5,6 +5,7 @@ import { itemNavigation } from "./itemNavigation";
 const item = (id: number, inStock?: boolean): Product => ({
   id,
   name: `Item ${id}`,
+  slug: `item-${id}`,
   description: "",
   price: 1000,
   category: "buques",

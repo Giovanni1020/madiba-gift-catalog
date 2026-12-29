@@ -2,6 +2,7 @@ import { test, expect } from "@jest/globals";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { CartProvider, useCart } from "../context/CartContext";
+import { HojeProvider } from "../context/HojeContext";
 import CartDrawer from "./CartDrawer";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -17,10 +18,12 @@ test("carrinho fechado fica escondido do leitor de tela; aberto, não", () => {
   const root = createRoot(container);
   act(() => {
     root.render(
-      <CartProvider>
-        <Sonda />
-        <CartDrawer onCheckout={() => {}} />
-      </CartProvider>,
+      <HojeProvider>
+        <CartProvider>
+          <Sonda />
+          <CartDrawer onCheckout={() => {}} />
+        </CartProvider>
+      </HojeProvider>,
     );
   });
   const drawer = () => container.querySelector("aside")!;

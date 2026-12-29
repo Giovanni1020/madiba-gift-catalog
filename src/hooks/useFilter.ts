@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { PRODUCTS, Product, activePromo, priceFrom, todayISO } from "../data/products";
+import { PRODUCTS, Product, activePromo, priceFrom } from "../data/products";
+import { useHoje } from "../context/HojeContext";
 import {
   DEFAULT_FILTERS,
   parseFilters,
@@ -12,7 +13,7 @@ import type { Filters, SortOrder } from "./filterParams";
 export type { SortOrder } from "./filterParams";
 
 // Prioridade na vitrine: promoção ativa > "Popular" > resto.
-function rank(product: Product, today: string): number {
+function rank(product: Product, today: string | null): number {
   if (activePromo(product, today)) return 2;
   if (product.featured) return 1;
   return 0;
@@ -21,7 +22,7 @@ function rank(product: Product, today: string): number {
 function sortProducts(
   products: Product[],
   order: SortOrder,
-  today: string,
+  today: string | null,
 ): Product[] {
   const copy = [...products];
   // Ordena pelo preço EFETIVO (promo já aplicada), que é o anunciado no card.
@@ -38,6 +39,7 @@ function sortProducts(
 }
 
 export function useFilter() {
+  const hoje = useHoje();
   // Modelo (a): o estado React é a fonte do render; a URL é semeada na init
   // e sincronizada via replaceState (sem empilhar histórico — ADR-0001).
   const [filters, setFilters] = useState<Filters>(() =>
@@ -78,8 +80,6 @@ export function useFilter() {
 
   const filtered = useMemo(() => {
     const query = filters.search.trim().toLowerCase();
-    // Um único "hoje" por recálculo: todos os produtos são avaliados na mesma data.
-    const today = todayISO();
 
     const result = PRODUCTS.filter((p) => {
       if (filters.category !== "todos" && p.category !== filters.category)
@@ -93,8 +93,8 @@ export function useFilter() {
       return true;
     });
 
-    return sortProducts(result, filters.sortOrder, today);
-  }, [filters]);
+    return sortProducts(result, filters.sortOrder, hoje);
+  }, [filters, hoje]);
 
   return {
     // state (vindo do objeto filters)
