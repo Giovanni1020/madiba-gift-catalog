@@ -1,6 +1,6 @@
 # ADR-0004 — Navegação entre itens dentro do diálogo (swipe/setas) + `?item=` na URL
 
-- **Status:** Aceito — 2026-06-07 · **revisado em 2026-08-25** por [ADR-0009](0009-migracao-nextjs.md) (D6 substituído)
+- **Status:** Aceito — 2026-06-07 · **revisado em 2026-08-25** por [ADR-0009](0009-migracao-nextjs.md) (D6 substituído) · adendo em 2026-12-29 (D3)
 - **Contexto do projeto:** SPA em Create React App (React 18.2, TS 4.9), **sem router** e
   **sem lib de estado**. Jornada majoritariamente mobile (ver [aparelhos-suportados.md](../aparelhos-suportados.md)).
 
@@ -144,3 +144,9 @@ exige **redirect 301** para o slug — nenhum link já compartilhado pode virar 
 **2026-09-16** ([ADR-0009](0009-migracao-nextjs.md), adendo 2, A): acesso direto a
 `/produto/<slug>` abre **o produto em modo página**; o "voltar" do navegador em link
 compartilhado **deixa de ser segurado no site**.
+
+## Adendo — 2026-12-29: seletor de plaquinha e balão
+
+- **D3 ajustado:** os `<select>` de balão e plaquinha saíram, no lugar entrou um popup com grade
+  ([ADR-0009](0009-migracao-nextjs.md), adendo 4). A trava de ←/→ continua valendo com o foco em
+  campo de texto e passa a valer também com o popup aberto, para o item não trocar por baixo dele.
