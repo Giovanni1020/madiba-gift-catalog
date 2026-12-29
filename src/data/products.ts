@@ -1,3 +1,7 @@
+import type { BalaoOption, PlaquinhaOption } from "./adicionais";
+
+export type { BalaoOption, PlaquinhaOption };
+
 // ─── Types ───────────────────────────────────────────────────────────────────
 
 export type Category = "buques" | "buques-cetim" | "cestas" | "doces" | "misc";
@@ -66,20 +70,10 @@ export const CHOCOLATE_OPTIONS: ChocolateExtra[] = [
   { id: "ouro_branco", name: "Ouro Branco", price: 300 },
 ];
 
-// Balloon options — display names match what's printed on each balloon
-export const BALAO_OPTIONS = [
-  "Te Amo",
-  "Com Carinho",
-  "Parabéns (Rosa)",
-  "Com Carinho (rosa)",
-  "Parabéns (Verm.)",
-  "Te Amo Mãe",
-] as const;
-export type BalaoOption = (typeof BALAO_OPTIONS)[number];
-
 // Plaquinhas agrupadas pela imagem de referência. O 1º grupo tem uma imagem por
 // modelo; nos demais, uma imagem mostra o grupo todo (da esquerda p/ a direita,
 // de cima p/ baixo). O diálogo liga cada imagem ao seu grupo.
+// Só o carrossel do diálogo usa: a lista de verdade é PLAQUINHAS, em adicionais.ts.
 export const PLAQUINHA_OPTIONS_BY_GROUP = [
   // Ilustradas
   [
@@ -117,9 +111,6 @@ export const PLAQUINHA_OPTIONS_BY_GROUP = [
     "Te Amo",
   ],
 ] as const;
-
-export const PLAQUINHA_OPTIONS = PLAQUINHA_OPTIONS_BY_GROUP.flat();
-export type PlaquinhaOption = (typeof PLAQUINHA_OPTIONS)[number];
 
 // Cartão (grátis): "branco" = o cliente escreve a mensagem; "pre_escrito" =
 // cartão padrão já escrito (sem texto do cliente).
