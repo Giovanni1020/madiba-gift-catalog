@@ -103,7 +103,8 @@ e mantém `PLAQUINHA_OPTIONS_BY_GROUP`. Preço não muda.
 - **Tamanho** _(ajustado na revisão do PR, Giovanni, 2026-12-29: era tela cheia no celular)_**:** cartão com a
   mesma margem de 16 px, canto e sombra do modal do produto (`.bed`), e de até 44rem × 85dvh a partir de
   640 px. Três colunas no celular; acima, quantas couberem. Só a grade rola: título e busca ficam fixos.
-  Foto quadrada; nome em até duas linhas, com o espaço das duas reservado.
+  Foto quadrada; nome em até duas linhas, com o espaço das duas reservado. Sem busca (balão), o cartão acompanha
+  o conteúdo, com a mesma altura como máximo _(pedido do Giovanni em 2026-12-29, a confirmar no preview)_.
 - **Banner de cookies** _(decidido na revisão do PR, Giovanni, 2026-12-29)_**:** o popup pode cobri-lo enquanto
   estiver aberto. O comentário do `ConsentBanner.css` cita essa exceção.
 - Todo botão é `type="button"`.
@@ -218,7 +219,8 @@ _A orquestradora reescreve ao fechar cada onda. É o que permite retomar se a se
   `pushState`. As regras de escolha não mudaram.
 - **Item 5** (Sonnet): adendo 4 no ADR-0009, adendo na D3 do ADR-0004 e dois critérios do escopo da v1.2.
 - **Testes na branch inteira:** `npx tsc --noEmit` sem erro, 108 testes passando e `npm run build` sem aviso. O jsdom
-  não tem `showModal()`, então o popup dentro do modal e o "voltar" em aparelho real só se provam no preview.
+  não tem `showModal()`, então o popup dentro do modal só se prova no preview. O "voltar" do celular foi testado pelo Giovanni em
+  2026-12-29 e funcionou.
 - **Revisor (Opus), rodada 1: BLOQUEADO por um achado, já corrigido.** Nas fotos do popup e do botão, `src` vinha antes
   de `loading="lazy"`; o React grava nessa ordem, e Safari e Firefox baixariam tudo de uma vez. A ordem foi trocada, e
   um teste em cada componente a trava.
@@ -227,8 +229,11 @@ _A orquestradora reescreve ao fechar cada onda. É o que permite retomar se a se
 - **Revisor (Opus), rodada 2, a pedido: APROVADO, com duas melhorias, já aplicadas.** O popup não fecha mais quando o
   arraste começa dentro dele, como ao selecionar o texto da busca, e um teste trava isso; e o achado F7 de
   `achados-pre-migracao.md` foi marcado como resolvido.
+- **Depois da rodada 2, a pedido do Giovanni:** o popup do balão encolhe até o conteúdo, num commit só dele. O revisor
+  não rodou de novo depois disso.
 - **Já existia e ficou como estava:** a mesma ordem em `ProductCard`, `ContactCard` e na foto de referência do
   `ExtrasDialog`; e o "avançar" do navegador depois de fechar uma camada, que cai numa entrada vazia do histórico.
 - **Decisão respondida:** o popup [pode cobrir o banner de cookies](https://trello.com/c/czi7unJ9) enquanto estiver
   aberto.
-- **Decisões pendentes (1):** o popup do balão deve encolher até o conteúdo, em vez de ocupar a altura toda?
+- **Decisões pendentes (1):** [o popup do balão deve encolher até o conteúdo](https://trello.com/c/fiXE9hwg), em vez
+  de ocupar a altura toda? O código já encolhe; falta a confirmação no preview, antes do merge.
