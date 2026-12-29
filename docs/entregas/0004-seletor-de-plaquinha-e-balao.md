@@ -104,7 +104,7 @@ e mantém `PLAQUINHA_OPTIONS_BY_GROUP`. Preço não muda.
   mesma margem de 16 px, canto e sombra do modal do produto (`.bed`), e de até 44rem × 85dvh a partir de
   640 px. Três colunas no celular; acima, quantas couberem. Só a grade rola: título e busca ficam fixos.
   Foto quadrada; nome em até duas linhas, com o espaço das duas reservado. Sem busca (balão), o cartão acompanha
-  o conteúdo, com a mesma altura como máximo _(pedido do Giovanni em 2026-12-29, a confirmar no preview)_.
+  o conteúdo, com a mesma altura como máximo _(pedido do Giovanni em 2026-12-29, confirmado no preview)_.
 - **Banner de cookies** _(decidido na revisão do PR, Giovanni, 2026-12-29)_**:** o popup pode cobri-lo enquanto
   estiver aberto. O comentário do `ConsentBanner.css` cita essa exceção.
 - Todo botão é `type="button"`.
@@ -233,7 +233,6 @@ _A orquestradora reescreve ao fechar cada onda. É o que permite retomar se a se
   não rodou de novo depois disso.
 - **Já existia e ficou como estava:** a mesma ordem em `ProductCard`, `ContactCard` e na foto de referência do
   `ExtrasDialog`; e o "avançar" do navegador depois de fechar uma camada, que cai numa entrada vazia do histórico.
-- **Decisão respondida:** o popup [pode cobrir o banner de cookies](https://trello.com/c/czi7unJ9) enquanto estiver
-  aberto.
-- **Decisões pendentes (1):** [o popup do balão deve encolher até o conteúdo](https://trello.com/c/fiXE9hwg), em vez
-  de ocupar a altura toda? O código já encolhe; falta a confirmação no preview, antes do merge.
+- **Decisões respondidas:** o popup [pode cobrir o banner de cookies](https://trello.com/c/czi7unJ9) enquanto estiver
+  aberto, e o do balão [encolhe até o conteúdo](https://trello.com/c/fiXE9hwg).
+- **Decisões pendentes:** nenhuma.
