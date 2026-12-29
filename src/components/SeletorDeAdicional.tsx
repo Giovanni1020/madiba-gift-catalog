@@ -127,8 +127,8 @@ export default function SeletorDeAdicional<T extends string>({
                     aria-current={ativo ? "true" : undefined}
                     onClick={() => escolher(item.nome)}
                   >
-                    {/* `loading` antes de `src`: o React grava os atributos nesta ordem, e
-                        Safari e Firefox ignoram o lazy que chega depois do `src`. */}
+                    {/* `loading` antes de `src`: na ordem inversa, o Safari ignora o lazy
+                        (ADR-0007, adendo). */}
                     <img
                       className={`seletor__foto${item.inteira ? " seletor__foto--inteira" : ""}`}
                       loading="lazy"

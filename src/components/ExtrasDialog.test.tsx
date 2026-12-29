@@ -188,6 +188,18 @@ test("antes de abrir, a única foto de plaquinha na página é a do exemplo", ()
   expect(fotos().length).toBeGreaterThan(20);
 });
 
+test("as fotos de referência reservam espaço e recebem o loading antes do src", () => {
+  const d = abrirDialogo();
+
+  const fotos = Array.from(d.container.querySelectorAll(".bed__ref-img"));
+  expect(fotos.length).toBeGreaterThan(0);
+  for (const foto of fotos) {
+    const atributos = foto.getAttributeNames();
+    expect(atributos).toEqual(expect.arrayContaining(["loading", "width", "height"]));
+    expect(atributos.indexOf("loading")).toBeLessThan(atributos.indexOf("src"));
+  }
+});
+
 test('"Sem plaquinha" devolve o exemplo e tira o valor do total', () => {
   const d = abrirDialogo();
   const semNada = d.total();

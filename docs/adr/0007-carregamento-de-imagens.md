@@ -1,6 +1,6 @@
 # ADR-0007 — Estratégia de carregamento (lazy loading) das imagens
 
-- **Status:** Aceito — 2026-07-24 · **revisado em 2026-08-25** por [ADR-0009](0009-migracao-nextjs.md) (mecanismo trocado, princípio mantido)
+- **Status:** Aceito — 2026-07-24 · **revisado em 2026-08-25** por [ADR-0009](0009-migracao-nextjs.md) (mecanismo trocado, princípio mantido) · adendo em 2026-12-29 (ordem dos atributos)
 - **Contexto do projeto:** SPA em CRA (React 18.2, TS 4.9), estático na Vercel, sem
   backend; jornada majoritariamente mobile. Origem: card #14 (a descrição do card estava
   desatualizada — ver "Premissa medida" abaixo).
@@ -97,3 +97,23 @@ grade única pesar, sai resolvida pelas **rotas de categoria** do ADR-0009 D10: 
 renderiza só os seus produtos. O gatilho da Decisão 4 deixa de ser necessário.
 
 **Fecha o card #14.**
+
+## Adendo — 2026-12-29: `loading` vem antes de `src`
+
+**O problema.** A "Premissa medida" deste ADR dava a grade como `lazy` ✅ porque o atributo está no
+código. No Safari ele não valia: o React 18 grava os atributos do `<img>` na ordem em que aparecem no
+JSX, e o Safari começa a baixar assim que recebe o `src`, com os atributos que já estiverem lá
+([WebKit 276586](https://bugs.webkit.org/show_bug.cgi?id=276586), ainda aberto em 2026-12-29). Com `loading`
+depois de `src`, a grade inteira (60 fotos, 4,4 MB) podia baixar ao abrir o site. O Firefox teve o
+mesmo defeito até a versão 131 ([Mozilla 1076583](https://bugzilla.mozilla.org/show_bug.cgi?id=1076583)),
+e o Chrome não tem, por isso ele não aparecia ao testar lá. A conclusão vem do código do React e dos
+bugs citados: ninguém mediu em aparelho antes da correção.
+
+**Decisão.** A Decisão 1 ganha uma regra: em toda `<img>` adiada, **`loading="lazy"` vem antes de
+`src`**. E, se o CSS não reserva o espaço da foto, ela leva `width` e `height`: sem isso, com o
+`lazy` valendo, a rolagem pula quando a foto chega. Há testes que travam a ordem em
+`ProductGrid.test.tsx`, `ExtrasDialog.test.tsx`, `SeletorDeAdicional.test.tsx` e
+`BotaoDeAdicional.test.tsx`.
+
+**Custo aceito.** Rolando rápido no iPhone, pode aparecer o fundo rosado do card por um instante, antes
+da foto. Até o `next/image` da base nova (ADR-0009, D7) chegar, é o comportamento esperado.

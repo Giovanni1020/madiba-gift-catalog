@@ -46,12 +46,14 @@ export default function ContactCard({
             </svg>
           </div>
         ) : (
+          // `loading` antes de `src`: na ordem inversa, o Safari ignora o lazy
+          // (ADR-0007, adendo).
           <img
+            loading="lazy"
             src={image}
             alt={imageAlt}
             className="card__img"
             onError={() => setImgError(true)}
-            loading="lazy"
           />
         )}
       </div>
