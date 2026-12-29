@@ -100,9 +100,12 @@ e mantém `PLAQUINHA_OPTIONS_BY_GROUP`. Preço não muda.
 - **Busca** só com `comBusca`. O campo tem rótulo e fonte de 16 px, porque abaixo disso o iPhone dá zoom
   sozinho. Recebe o foco ao abrir **só com mouse** (`pointer: fine`): no celular o teclado cobriria a
   grade. Sem resultado: "Nenhum modelo com esse nome."
-- **Tamanho:** tela cheia no celular (`100dvh`), cartão centralizado de até 44rem × 85dvh a partir de
+- **Tamanho** _(ajustado na revisão do PR, Giovanni, 2026-12-29: era tela cheia no celular)_**:** cartão com a
+  mesma margem de 16 px, canto e sombra do modal do produto (`.bed`), e de até 44rem × 85dvh a partir de
   640 px. Três colunas no celular; acima, quantas couberem. Só a grade rola: título e busca ficam fixos.
   Foto quadrada; nome em até duas linhas, com o espaço das duas reservado.
+- **Banner de cookies** _(decidido na revisão do PR, Giovanni, 2026-12-29)_**:** o popup pode cobri-lo enquanto
+  estiver aberto. O comentário do `ConsentBanner.css` cita essa exceção.
 - Todo botão é `type="button"`.
 
 *Testes:* a primeira ficha é a de tirar, inclusive buscando; "mae" filtra; tocar chama `onEscolher` com o
@@ -198,7 +201,8 @@ _A orquestradora reescreve ao fechar cada onda. É o que permite retomar se a se
   [PR 140](https://github.com/Giovanni1020/madiba-gift-catalog/pull/140), que também removeu
   `plaquinhas1.jpg`, `plaquinhas2.jpg` e `plaquinhas3.jpg`. Até o merge desta entrega, três telas do
   carrossel antigo ficam sem imagem na `main`: **não promover a `main` para `production` antes disso.**
-- Ondas: as 4 fechadas, com os 5 itens. Revisão final feita (1 rodada) e corrigida. Itens abertos: nenhum.
+- Ondas: as 4 fechadas, com os 5 itens. Revisão final feita (2 rodadas) e corrigida.
+  Itens abertos: nenhum.
 - Decisões no caminho: a busca aceita pedaço de palavra, para a grade filtrar enquanto se digita ("amor" também traz
   "Quer Namorar Comigo?"); os popups se chamam "Plaquinha" e "Balão".
 - Decisões tomadas antes de começar (Giovanni, 2026-12-29): "Sucesso" é uma peça só; o "Te Amo" emoldurado
@@ -213,11 +217,18 @@ _A orquestradora reescreve ao fechar cada onda. É o que permite retomar se a se
 - **Item 4** (Opus): o modal usa os dois. Carrosséis e selects saíram, e zoom e popup dividem uma camada só, com um
   `pushState`. As regras de escolha não mudaram.
 - **Item 5** (Sonnet): adendo 4 no ADR-0009, adendo na D3 do ADR-0004 e dois critérios do escopo da v1.2.
-- **Testes na branch inteira:** `npx tsc --noEmit` sem erro, 107 testes passando e `npm run build` sem aviso. O jsdom
+- **Testes na branch inteira:** `npx tsc --noEmit` sem erro, 108 testes passando e `npm run build` sem aviso. O jsdom
   não tem `showModal()`, então o popup dentro do modal e o "voltar" em aparelho real só se provam no preview.
 - **Revisor (Opus), rodada 1: BLOQUEADO por um achado, já corrigido.** Nas fotos do popup e do botão, `src` vinha antes
   de `loading="lazy"`; o React grava nessa ordem, e Safari e Firefox baixariam tudo de uma vez. A ordem foi trocada, e
-  um teste em cada componente a trava. O revisor não rodou de novo depois da correção.
+  um teste em cada componente a trava.
+- **Ajuste pedido na revisão do PR (Giovanni, 2026-12-29):** o popup deixou de ocupar a tela inteira no celular e
+  ganhou a margem de 16 px, o canto e a sombra do modal do produto.
+- **Revisor (Opus), rodada 2, a pedido: APROVADO, com duas melhorias, já aplicadas.** O popup não fecha mais quando o
+  arraste começa dentro dele, como ao selecionar o texto da busca, e um teste trava isso; e o achado F7 de
+  `achados-pre-migracao.md` foi marcado como resolvido.
 - **Já existia e ficou como estava:** a mesma ordem em `ProductCard`, `ContactCard` e na foto de referência do
   `ExtrasDialog`; e o "avançar" do navegador depois de fechar uma camada, que cai numa entrada vazia do histórico.
-- **Decisões pendentes (1):** o popup de plaquinha e balão pode cobrir o banner de cookies enquanto estiver aberto?
+- **Decisão respondida:** o popup [pode cobrir o banner de cookies](https://trello.com/c/czi7unJ9) enquanto estiver
+  aberto.
+- **Decisões pendentes (1):** o popup do balão deve encolher até o conteúdo, em vez de ocupar a altura toda?
