@@ -77,9 +77,19 @@ export const BALAO_OPTIONS = [
 ] as const;
 export type BalaoOption = (typeof BALAO_OPTIONS)[number];
 
-// Plaquinha options grouped by reference image page (top-left to bottom-right)
-export const PLAQUINHA_OPTIONS_BY_PAGE = [
-  // Page 1
+// Plaquinhas agrupadas pela imagem de referência. O 1º grupo tem uma imagem por
+// modelo; nos demais, uma imagem mostra o grupo todo (da esquerda p/ a direita,
+// de cima p/ baixo). O diálogo liga cada imagem ao seu grupo.
+export const PLAQUINHA_OPTIONS_BY_GROUP = [
+  // Ilustradas
+  [
+    "Bailarina Loira",
+    "Bailarina Morena",
+    "Formatura Loira",
+    "Formatura Morena",
+    "Formatura ABC",
+  ],
+  // plaquinhas1.jpg
   [
     "Amor",
     "Parabéns pelo seu Dia",
@@ -88,7 +98,7 @@ export const PLAQUINHA_OPTIONS_BY_PAGE = [
     "Parabéns pela Formatura",
     "Sucesso",
   ],
-  // Page 2
+  // plaquinhas2.jpg
   [
     "Gratidão",
     "Com Amor",
@@ -97,7 +107,7 @@ export const PLAQUINHA_OPTIONS_BY_PAGE = [
     "Quer Namorar Comigo?",
     "Você é Especial",
   ],
-  // Page 3
+  // plaquinhas3.jpg
   [
     "Com Carinho",
     "Sucesso",
@@ -108,7 +118,7 @@ export const PLAQUINHA_OPTIONS_BY_PAGE = [
   ],
 ] as const;
 
-export const PLAQUINHA_OPTIONS = PLAQUINHA_OPTIONS_BY_PAGE.flat();
+export const PLAQUINHA_OPTIONS = PLAQUINHA_OPTIONS_BY_GROUP.flat();
 export type PlaquinhaOption = (typeof PLAQUINHA_OPTIONS)[number];
 
 // Cartão (grátis): "branco" = o cliente escreve a mensagem; "pre_escrito" =
@@ -122,14 +132,18 @@ export interface BuqueExtras {
   cartaoMensagem?: string; // texto escrito pelo cliente (quando cartao === "branco")
   chocolates: Partial<Record<ChocolateOption, number>>;
   polaroides?: boolean; // fotos polaroide impressas (só buquês); limite/preço vêm do produto
+  // Plaquinha feita com a foto do cliente (enviada no WhatsApp). Conta como
+  // plaquinha: só uma das duas por item, e segue `hidePlaquinha`/`exclusiveExtras`.
+  tagPersonalizada?: boolean;
 }
 
 export const EXTRAS_PRICES = {
   balao: 1000,
   plaquinha: 990,
+  tagPersonalizada: 1990,
   // Polaroides: duas faixas, escolhidas pelo limite de fotos do produto.
-  polaroidesAte3: 1000,
-  polaroidesAte6: 1500,
+  polaroidesAte3: 1490,
+  polaroidesAte6: 2490,
 } as const;
 
 // ─── Polaroides ───────────────────────────────────────────────────────────────
@@ -167,6 +181,7 @@ export function extrasTotal(extras: BuqueExtras, product: Product): number {
   return (
     (extras.balao ? EXTRAS_PRICES.balao : 0) +
     (extras.plaquinha ? EXTRAS_PRICES.plaquinha : 0) +
+    (extras.tagPersonalizada ? EXTRAS_PRICES.tagPersonalizada : 0) +
     (extras.polaroides ? polaroidesPrice(product) : 0) +
     chocTotal
   );

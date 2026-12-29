@@ -142,6 +142,11 @@ export default function CartDrawer({ onCheckout }: { onCheckout: () => void }) {
                   label: `🪧 Plaquinha — ${extras.plaquinha}`,
                   price: EXTRAS_PRICES.plaquinha,
                 });
+              if (extras?.tagPersonalizada)
+                extraLines.push({
+                  label: "🪧 Plaquinha com tag personalizada",
+                  price: EXTRAS_PRICES.tagPersonalizada,
+                });
               if (extras?.polaroides)
                 extraLines.push({
                   label: "📷 Com polaroides",

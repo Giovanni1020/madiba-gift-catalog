@@ -166,7 +166,7 @@ test("polaroides viram uma linha e entram no valor do item", () => {
   const msg = buildWhatsAppMessage({
     itens: [
       {
-        product: buque, // sem polaroidesMax: categoria "buques" = até 6 fotos, R$15
+        product: buque, // sem polaroidesMax: categoria "buques" = até 6 fotos, R$24,90
         quantity: 1,
         extras: {
           balao: null,
@@ -177,15 +177,41 @@ test("polaroides viram uma linha e entram no valor do item", () => {
         },
       },
     ],
-    total: 13990,
+    total: 14980,
     cliente: { nome: "Ana", telefone: "5133334444" },
     pagamento: "pix",
     entrega: { tipo: "retirada", data: "2026-06-12", horario: "15h às 16h" },
   }, HOJE);
 
   expect(msg).toContain("+ Com polaroides");
-  // 124,90 do buquê + 15,00 das polaroides (regex evita o espaço da moeda)
-  expect(msg).toMatch(/- 1x Buquê 5 Rosas Importadas — R\$.139,90/);
+  // 124,90 do buquê + 24,90 das polaroides (regex evita o espaço da moeda)
+  expect(msg).toMatch(/- 1x Buquê 5 Rosas Importadas — R\$.149,80/);
+});
+
+test("tag personalizada vira uma linha e entra no valor do item", () => {
+  const msg = buildWhatsAppMessage({
+    itens: [
+      {
+        product: buque,
+        quantity: 1,
+        extras: {
+          balao: null,
+          plaquinha: null,
+          cartao: null,
+          chocolates: {},
+          tagPersonalizada: true,
+        },
+      },
+    ],
+    total: 14480,
+    cliente: { nome: "Ana", telefone: "5133334444" },
+    pagamento: "pix",
+    entrega: { tipo: "retirada", data: "2026-06-12", horario: "15h às 16h" },
+  }, HOJE);
+
+  expect(msg).toContain("+ Plaquinha com tag personalizada");
+  // 124,90 do buquê + 19,90 da tag
+  expect(msg).toMatch(/- 1x Buquê 5 Rosas Importadas — R\$.144,80/);
 });
 
 test("buildWhatsAppUrl encoda a mensagem (\\n -> %0A)", () => {
