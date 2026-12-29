@@ -30,14 +30,17 @@
   background: transparent;
 }
 
+/* Mesma margem, canto e sombra do modal do produto (.bed). */
 .seletor__cartao {
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  width: 100%;
-  height: 100%;
-  padding-top: env(safe-area-inset-top, 0px);
+  width: min(44rem, calc(100% - 32px));
+  height: calc(100vh - 32px);
+  height: calc(100dvh - 32px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  border-radius: 16px;
   background: var(--color-surface);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.15);
   overflow: hidden;
 }
 
@@ -97,7 +100,7 @@
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 4px 12px calc(12px + env(safe-area-inset-bottom, 0px));
+  padding: 4px 12px 12px;
 }
 
 .seletor__grade {
@@ -195,12 +198,8 @@
 
 @media (min-width: 640px) {
   .seletor__cartao {
-    width: min(44rem, calc(100% - 32px));
     height: 85vh;
     height: 85dvh;
-    padding-top: 0;
-    border-radius: 16px;
-    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.15);
   }
 
   .seletor__grade {
