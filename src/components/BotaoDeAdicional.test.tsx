@@ -68,7 +68,7 @@ test("com escolha mostra o nome, a troca, a foto do item e o nome acessível", (
   b.fechar();
 });
 
-test("a miniatura recebe o loading antes do src, para o lazy valer no Safari e no Firefox", () => {
+test("a miniatura recebe o loading antes do src, para o lazy valer no Safari", () => {
   const b = montar();
 
   const atributos = b.foto.getAttributeNames();

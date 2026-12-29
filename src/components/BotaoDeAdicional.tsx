@@ -43,8 +43,8 @@ const BotaoDeAdicional = React.forwardRef<HTMLButtonElement, Props>(
             {escolhido ? "Trocar ou tirar" : `Ver os ${total} modelos`}
           </span>
         </span>
-        {/* `loading` antes de `src`: o React grava os atributos nesta ordem, e
-            Safari e Firefox ignoram o lazy que chega depois do `src`. */}
+        {/* `loading` antes de `src`: na ordem inversa, o Safari ignora o lazy
+            (ADR-0007, adendo). */}
         <img
           loading="lazy"
           width={72}

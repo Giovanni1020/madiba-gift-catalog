@@ -108,12 +108,14 @@ export default function ProductCard({ product, onOpenExtras }: Props) {
         ) : (
           // Imagem faz parte da área de clique do card (abre o diálogo); a
           // ampliação foi movida para dentro do diálogo.
+          // `loading` antes de `src`: na ordem inversa, o Safari ignora o lazy
+          // (ADR-0007, adendo).
           <img
+            loading="lazy"
             src={image}
             alt={name}
             className="card__img"
             onError={() => setImgError(true)}
-            loading="lazy"
           />
         )}
         {promo ? (

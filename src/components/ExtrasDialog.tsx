@@ -38,14 +38,19 @@ type Camada =
   | { tipo: "balao" };
 
 // Imagem de referência de um adicional (cartão, polaroides, chocolates). Clicar
-// amplia num lightbox, igual à imagem do produto sem vídeo.
+// amplia num lightbox, igual à imagem do produto sem vídeo. `width` e `height` são
+// os do arquivo: reservam o espaço, para a rolagem não pular quando a foto chega.
 function RefImage({
   src,
   alt,
+  width,
+  height,
   onZoom,
 }: {
   src: string;
   alt: string;
+  width: number;
+  height: number;
   onZoom: (img: ZoomImage, botao: HTMLElement) => void;
 }) {
   return (
@@ -55,7 +60,16 @@ function RefImage({
       onClick={(e) => onZoom({ src, alt }, e.currentTarget)}
       aria-label={`Ampliar imagem: ${alt}`}
     >
-      <img src={src} alt={alt} loading="lazy" className="bed__ref-img" />
+      {/* `loading` antes de `src`: na ordem inversa, o Safari ignora o lazy
+          (ADR-0007, adendo). */}
+      <img
+        loading="lazy"
+        width={width}
+        height={height}
+        src={src}
+        alt={alt}
+        className="bed__ref-img"
+      />
     </button>
   );
 }
@@ -660,7 +674,13 @@ export default function ExtrasDialog({
               </div>
 
               {/* Reference image */}
-              <RefImage src="/images/cartao.jpeg" alt="Cartão" onZoom={abrirZoom} />
+              <RefImage
+                src="/images/cartao.jpeg"
+                alt="Cartão"
+                width={1050}
+                height={600}
+                onZoom={abrirZoom}
+              />
 
               {/* Tipo de cartão — botões segmentados (estilo das variantes). Sem
                   default e sem seleção forçada: clicar no ativo desmarca. */}
@@ -744,6 +764,8 @@ export default function ExtrasDialog({
               <RefImage
                 src="/images/polaroide.jpeg"
                 alt="Polaroides"
+                width={1080}
+                height={1350}
                 onZoom={abrirZoom}
               />
 
@@ -823,6 +845,8 @@ export default function ExtrasDialog({
               <RefImage
                 src="/images/tag-custom.jpeg"
                 alt="Plaquinha com tag personalizada"
+                width={1199}
+                height={1312}
                 onZoom={abrirZoom}
               />
 
@@ -858,6 +882,8 @@ export default function ExtrasDialog({
               <RefImage
                 src="/images/chocolates.jpg"
                 alt="Opções de chocolate"
+                width={990}
+                height={629}
                 onZoom={abrirZoom}
               />
 

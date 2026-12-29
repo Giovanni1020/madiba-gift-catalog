@@ -80,3 +80,16 @@ test("com resultado: mostra o card e nenhum estado vazio", () => {
   expect(container.querySelectorAll('[data-testid="product-card"]').length).toBe(1);
   expect(container.querySelector(".grid__empty")).toBeNull();
 });
+
+test("as fotos da grade recebem o loading antes do src, para o lazy valer no Safari", () => {
+  // Com um buquê na lista, a grade traz também os dois cards de contato.
+  montar([{ ...produto, category: "buques", image: "/images/teste.jpg" }], nada);
+
+  const fotos = Array.from(container.querySelectorAll("img"));
+  expect(fotos).toHaveLength(3);
+  for (const foto of fotos) {
+    const atributos = foto.getAttributeNames();
+    expect(atributos).toContain("loading");
+    expect(atributos.indexOf("loading")).toBeLessThan(atributos.indexOf("src"));
+  }
+});
