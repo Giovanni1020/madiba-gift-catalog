@@ -7,18 +7,14 @@ import PromoBanner from "../components/PromoBanner";
 import { PRODUCTS } from "../data/products";
 import { CartProvider } from "./CartContext";
 import { HojeProvider } from "./HojeContext";
+import { criarPromocaoDeTeste } from "./promocaoDeTeste";
 
 // HTML do servidor (SSG): mesmo gerado com a promoção valendo, sai sem ela, porque
 // a página pode ser servida depois do vencimento (ADR-0009, adendo 3, B).
 
 const nada = () => {};
 
-const achado = PRODUCTS.find((p) => p.promo?.image && !p.variants?.length);
-if (!achado?.promo?.image)
-  throw new Error("Este teste precisa de um produto com promo e imagem em PRODUCTS.");
-const produto = achado;
-const promo = achado.promo;
-const imagemPromo = achado.promo.image;
+const { produto, promo, imagemPromo } = criarPromocaoDeTeste();
 
 const reais = (centavos: number) =>
   (centavos / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });

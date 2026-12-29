@@ -12,6 +12,7 @@ import { useFilter } from "../hooks/useFilter";
 import { track } from "../lib/analytics/metaPixel";
 import { CartProvider, useCart } from "./CartContext";
 import { HojeProvider } from "./HojeContext";
+import { criarPromocaoDeTeste } from "./promocaoDeTeste";
 
 jest.mock("../lib/analytics/metaPixel"); // automock: track vira jest.fn()
 
@@ -22,12 +23,7 @@ jest.mock("../lib/analytics/metaPixel"); // automock: track vira jest.fn()
 
 const nada = () => {};
 
-const achado = PRODUCTS.find((p) => p.promo?.image && !p.variants?.length);
-if (!achado?.promo?.image)
-  throw new Error("Este teste precisa de um produto com promo e imagem em PRODUCTS.");
-const produto = achado;
-const promo = achado.promo;
-const imagemPromo = achado.promo.image;
+const { produto, promo, imagemPromo } = criarPromocaoDeTeste();
 
 const [ano, mes, dia] = promo.expiresAt.split("-").map(Number);
 const DEPOIS_DA_VIRADA = new Date(ano, mes - 1, dia + 1, 0, 5);
