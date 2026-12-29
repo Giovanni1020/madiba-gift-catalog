@@ -68,6 +68,16 @@ test("com escolha mostra o nome, a troca, a foto do item e o nome acessível", (
   b.fechar();
 });
 
+test("a miniatura recebe o loading antes do src, para o lazy valer no Safari e no Firefox", () => {
+  const b = montar();
+
+  const atributos = b.foto.getAttributeNames();
+  expect(atributos).toContain("loading");
+  expect(atributos.indexOf("loading")).toBeLessThan(atributos.indexOf("src"));
+
+  b.fechar();
+});
+
 test("tocar chama onAbrir e o ref aponta para o botão", () => {
   let aberturas = 0;
   const b = montar({ onAbrir: () => aberturas++ });

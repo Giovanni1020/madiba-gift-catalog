@@ -129,3 +129,17 @@ test("com showModal, abre uma vez só e onFechar sai do evento close", () => {
   delete prototipo.showModal;
   delete prototipo.close;
 });
+
+test("cada foto da grade recebe o loading antes do src, para o lazy valer no Safari e no Firefox", () => {
+  const p = abrir();
+
+  const fotos = Array.from(p.container.querySelectorAll("img"));
+  expect(fotos).toHaveLength(itens.length);
+  for (const foto of fotos) {
+    const atributos = foto.getAttributeNames();
+    expect(atributos).toContain("loading");
+    expect(atributos.indexOf("loading")).toBeLessThan(atributos.indexOf("src"));
+  }
+
+  p.desmontar();
+});

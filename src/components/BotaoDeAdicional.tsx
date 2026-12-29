@@ -43,7 +43,12 @@ const BotaoDeAdicional = React.forwardRef<HTMLButtonElement, Props>(
             {escolhido ? "Trocar ou tirar" : `Ver os ${total} modelos`}
           </span>
         </span>
+        {/* `loading` antes de `src`: o React grava os atributos nesta ordem, e
+            Safari e Firefox ignoram o lazy que chega depois do `src`. */}
         <img
+          loading="lazy"
+          width={72}
+          height={72}
           className={
             foto.inteira
               ? "botao-adicional__foto botao-adicional__foto--inteira"
@@ -51,9 +56,6 @@ const BotaoDeAdicional = React.forwardRef<HTMLButtonElement, Props>(
           }
           src={foto.imagem}
           alt=""
-          width={72}
-          height={72}
-          loading="lazy"
         />
       </button>
     );
