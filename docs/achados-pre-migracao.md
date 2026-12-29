@@ -26,7 +26,7 @@ Trilha A** da [`seo.md`](seo.md) — os dois esquemas colidiam (o `A2` da `seo.m
 | F4 | Estado vazio cita filtro que o usuário não tem | Cópia errada | Não | #74 (**absorvido pelo F2**) · resolvido na [entrega 0001](entregas/0001-correcoes-base-cra.md) |
 | F5 | `window.open` do WhatsApp sem `noopener` | Segurança (menor) | Não | #75 · resolvido na [entrega 0001](entregas/0001-correcoes-base-cra.md) |
 | F6 | Contagem "N itens" não tem âncora acessível | Testabilidade | **Sim** — fluxo (1) | #72 · resolvido na [entrega 0001](entregas/0001-correcoes-base-cra.md) |
-| F7 | `ExtrasDialog` sobrescreve `window.history.state` | Risco de migração | Não | **sem ação** — ADR-0009 D6 |
+| F7 | `ExtrasDialog` sobrescreve `window.history.state` | Risco de migração | Não | ADR-0009 D6 · resolvido na [entrega 0004](entregas/0004-seletor-de-plaquinha-e-balao.md) |
 | F8 | `.env.local` com tokens reais seria disparado pelos E2E | Risco operacional | **Sim** — fluxo (5) | verificar #50/#41 |
 | F9 | `useConsent` lê `localStorage` no initializer (hidratação) | Risco de migração | Não | bloco do item 8 · resolvido na [entrega 0001](entregas/0001-correcoes-base-cra.md) |
 | F10 | `Checkout` calcula `minData`/`maxData` no initializer | **Bug latente sob SSG** | Não | bloco do item 8 · resolvido na [entrega 0001](entregas/0001-correcoes-base-cra.md) |
@@ -170,6 +170,8 @@ Entregável: `data-testid="filtro-contagem"`.
 e nada é anunciado a quem usa leitor de tela.
 
 ## F7 — `ExtrasDialog` sobrescreve o `history.state`
+
+> ✅ **Resolvido na [entrega 0004](entregas/0004-seletor-de-plaquinha-e-balao.md).** O relato abaixo é o do achado, como foi lido.
 
 **Onde:** [`ExtrasDialog.tsx:216`](../src/components/ExtrasDialog.tsx) —
 `window.history.pushState({ overlay: true, zoom: true }, "")`
