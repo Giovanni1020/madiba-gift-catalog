@@ -1,16 +1,17 @@
 // Fluxo 1: filtrar, ordenar e buscar no catálogo, com a URL acompanhando só o que saiu do padrão.
 
 import type { Page } from "@playwright/test";
-import { activePromo, type Product } from "../../src/data/products";
-import { categoriaComVariosItens, precoDe, produtoSimples, TODOS } from "../apoio/catalogo";
+import { activePromo, priceFrom, type Product } from "../../src/data/products";
+import { categoriaComVariosItens, produtoSimples, TODOS } from "../apoio/catalogo";
 import { abrirFiltros } from "../apoio/tela";
 import { expect, HOJE, test } from "../apoio/teste";
 import { esperarUrl, linkCompartilhado, urls } from "../contrato/urls";
 
 type Comparar = (a: Product, b: Product) => number;
 
-const porMenorPreco: Comparar = (a, b) => precoDe(a) - precoDe(b);
-const porMaiorPreco: Comparar = (a, b) => precoDe(b) - precoDe(a);
+// O preço que o card anuncia: com variantes, é o da mais barata.
+const porMenorPreco: Comparar = (a, b) => priceFrom(a, HOJE) - priceFrom(b, HOJE);
+const porMaiorPreco: Comparar = (a, b) => priceFrom(b, HOJE) - priceFrom(a, HOJE);
 const porNome: Comparar = (a, b) => a.name.localeCompare(b.name, "pt-BR");
 
 // Regra da vitrine: promoção ativa primeiro, depois "Popular", depois o resto.
