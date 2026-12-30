@@ -212,6 +212,11 @@ _A orquestradora reescreve ao fechar cada onda. É o que permite retomar se a se
     regra do item 2: cair a linha é melhor que mandar um pedido diferente);
   - o aviso fica 8 s na tela, e não 5 s, porque o texto do limite é comprido;
   - o limite de 10 linhas ganhou também um teste de ponta a ponta, dentro do item 8.
+- Respostas das pessoas em 2026-12-30, às quatro decisões da 1ª rodada. Onde divergem dos itens, valem estas:
+  - o aviso aparece no topo da tela, longe do botão e do total. O toast de sucesso continua embaixo;
+  - com o carrinho cheio, a montagem do buquê não é guardada, e o texto do aviso fica como está;
+  - na base Next, o X do produto em página inteira devolve a categoria, a ordem e a busca, o carrinho leva os filtros
+    na query e o checkout tem endereço limpo (ADR-0009, adendo 5).
 
 ## 4. Resultado
 
@@ -223,14 +228,19 @@ _A orquestradora reescreve ao fechar cada onda. É o que permite retomar se a se
   num Next de verdade.
 - **Item 7 (Opus):** o carrinho volta ao recarregar e para em 10 linhas, com aviso no card e no diálogo.
 - **Item 8 (Opus):** fluxo 4, do carrinho ao link do WhatsApp, passando por um recarregar.
-- **Item 9 (Sonnet):** workflow `e2e.yml`. A primeira execução no Ubuntu é a do PR.
+- **Item 9 (Sonnet):** workflow `e2e.yml`. A primeira execução no Ubuntu, no PR, passou em 1m31s.
 - **Item 10 (Sonnet):** docs, com o guia novo [`testes-e2e.md`](../testes-e2e.md).
-- **Testes na branch inteira:** tipos sem erro, 149 unitários, build, e 34 de ponta a ponta (mais 2 pulados, os da
+- **Testes na branch inteira:** tipos sem erro, 150 unitários, build, e 34 de ponta a ponta (mais 2 pulados, os da
   versão Next), no celular e no desktop.
 - **Revisor, 1ª rodada (automática, Opus):** APROVADO, com duas melhorias, já corrigidas: o teste de ordenação passou a
   usar o mesmo preço que o card anuncia, e o guia explica que execuções simultâneas precisam de pastas diferentes.
-- **Decisões pendentes (4):**
-  - No celular, o aviso deve ir para o topo da tela, longe do botão e do total?
-  - Com o carrinho cheio, o site deve guardar o buquê que o cliente acabou de montar enquanto ele abre vaga?
-  - O aviso deve explicar que dá para aumentar a quantidade no carrinho, em vez de falar em "10 itens diferentes"?
-  - Na base Next, a ordem e a busca acompanham o cliente no carrinho, no checkout e no X do produto em página inteira?
+- **Respostas de 2026-12-30 (dois workers em Opus):** o aviso foi para o topo, a 72 px, abaixo dos botões de fechar, e o
+  teste do limite passou a conferir que ele não tapa o botão nem o total. Os filtros da base Next entraram no adendo 5
+  do ADR-0009, no contrato de URL e na versão Next do fluxo 3.
+- **Revisor, 2ª rodada (a pedido, Opus):** APROVADO, com três melhorias, já corrigidas: a versão Next do fluxo 3 também
+  usa as setas, o adendo 5 avisa que o carrinho não volta mais vazio ao recarregar, e o escopo da v1.2 cita o adendo 5
+  nos itens 6 e 8.
+- **Decisões pendentes (3):**
+  - O aviso no topo deve ficar mais estreito, para nunca cobrir o X de fechar o produto?
+  - O aviso deve continuar 8 segundos na tela, em vez dos 5 da mensagem de sucesso?
+  - Na base Next, fechar o carrinho aberto por link direto deve levar ao catálogo com os filtros?
