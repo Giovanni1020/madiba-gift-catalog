@@ -33,15 +33,15 @@ test("card e diálogo trazem o preço cheio e a imagem normal; nem selo, nem fai
   const renderizar = (elemento: JSX.Element) =>
     renderToString(
       <HojeProvider>
-        <CartProvider>{elemento}</CartProvider>
+        <CartProvider>
+          <ToastProvider>{elemento}</ToastProvider>
+        </CartProvider>
       </HojeProvider>,
     );
 
   const card = renderizar(<ProductCard product={produto} onOpenExtras={nada} />);
   const dialogo = renderizar(
-    <ToastProvider>
-      <ExtrasDialog product={produto} onClose={nada} onDismiss={nada} />
-    </ToastProvider>,
+    <ExtrasDialog product={produto} onClose={nada} onDismiss={nada} />,
   );
   for (const html of [card, dialogo]) {
     expect(html).toContain(reais(produto.price));
@@ -52,5 +52,5 @@ test("card e diálogo trazem o preço cheio e a imagem normal; nem selo, nem fai
   expect(card).not.toContain("card__badge--promo");
   expect(card).not.toContain("card__promo-meta");
 
-  expect(renderizar(<PromoBanner products={PRODUCTS} />)).toBe("");
+  expect(renderizar(<PromoBanner products={PRODUCTS} />)).toBe(renderizar(<></>));
 });

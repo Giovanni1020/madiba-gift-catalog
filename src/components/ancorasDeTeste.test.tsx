@@ -5,6 +5,7 @@ import ProductCard from "./ProductCard";
 import FilterBar from "./FilterBar";
 import { CartProvider } from "../context/CartContext";
 import { HojeProvider } from "../context/HojeContext";
+import { ToastProvider } from "../context/ToastContext";
 import type { Product } from "../data/products";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -31,8 +32,10 @@ test("cada card, disponível ou esgotado, tem a âncora product-card", () => {
   const { container, desmontar } = renderizar(
     <HojeProvider>
       <CartProvider>
-        <ProductCard product={produto} onOpenExtras={nada} />
-        <ProductCard product={{ ...produto, id: 3, inStock: false }} onOpenExtras={nada} />
+        <ToastProvider>
+          <ProductCard product={produto} onOpenExtras={nada} />
+          <ProductCard product={{ ...produto, id: 3, inStock: false }} onOpenExtras={nada} />
+        </ToastProvider>
       </CartProvider>
     </HojeProvider>,
   );

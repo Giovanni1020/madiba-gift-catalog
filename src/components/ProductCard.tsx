@@ -8,8 +8,9 @@ import {
   promoDaysLeft,
   promoDiscountPct,
 } from "../data/products";
-import { useCart } from "../context/CartContext";
+import { AVISO_CARRINHO_CHEIO, useCart } from "../context/CartContext";
 import { useHoje } from "../context/HojeContext";
+import { useToast } from "../context/ToastContext";
 import "./ProductCard.css";
 
 interface Props {
@@ -35,6 +36,7 @@ function diasLabel(dias: number): string {
 export default function ProductCard({ product, onOpenExtras }: Props) {
   const [imgError, setImgError] = useState(false);
   const { addItem } = useCart();
+  const { showToast } = useToast();
   const hoje = useHoje();
   const {
     name,
@@ -62,8 +64,8 @@ export default function ProductCard({ product, onOpenExtras }: Props) {
       category === "cestas"
     ) {
       onOpenExtras(product);
-    } else {
-      addItem(product);
+    } else if (!addItem(product)) {
+      showToast(AVISO_CARRINHO_CHEIO, "aviso");
     }
   };
 

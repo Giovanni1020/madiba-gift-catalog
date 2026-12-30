@@ -4,6 +4,7 @@ import { test, expect, beforeEach, afterEach, jest } from "@jest/globals";
 import ProductGrid from "./ProductGrid";
 import { CartProvider } from "../context/CartContext";
 import { HojeProvider } from "../context/HojeContext";
+import { ToastProvider } from "../context/ToastContext";
 import type { Product } from "../data/products";
 
 // Sem isto o React avisa que o ambiente não suporta act(...).
@@ -31,11 +32,13 @@ function montar(products: Product[], onClearFilters: () => void) {
     root.render(
       <HojeProvider>
         <CartProvider>
-          <ProductGrid
-            products={products}
-            onOpenExtras={nada}
-            onClearFilters={onClearFilters}
-          />
+          <ToastProvider>
+            <ProductGrid
+              products={products}
+              onOpenExtras={nada}
+              onClearFilters={onClearFilters}
+            />
+          </ToastProvider>
         </CartProvider>
       </HojeProvider>,
     );
