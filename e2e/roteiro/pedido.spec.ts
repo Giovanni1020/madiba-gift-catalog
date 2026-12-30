@@ -111,6 +111,34 @@ async function recarregarEReabrirCarrinho(page: Page): Promise<void> {
   await abrirCarrinho(page);
 }
 
+/** O aviso está inteiro na tela e não tapa nenhum destes elementos, nem em parte. */
+async function esperarSemTapar(
+  page: Page,
+  aviso: Locator,
+  elementos: Record<string, Locator>,
+): Promise<void> {
+  const bordas = async (alvo: Locator) => {
+    const caixa = await alvo.boundingBox();
+    if (!caixa) throw new Error(`Sem caixa na tela: ${alvo}`);
+    const { x, y, width, height } = caixa;
+    return { esquerda: x, topo: y, direita: x + width, base: y + height };
+  };
+
+  const a = await bordas(aviso);
+  const tela = page.viewportSize()!;
+  expect(a.esquerda, "o aviso sai pela esquerda").toBeGreaterThanOrEqual(0);
+  expect(a.topo, "o aviso sai por cima").toBeGreaterThanOrEqual(0);
+  expect(a.direita, "o aviso sai pela direita").toBeLessThanOrEqual(tela.width);
+  expect(a.base, "o aviso sai por baixo").toBeLessThanOrEqual(tela.height);
+
+  for (const [nome, elemento] of Object.entries(elementos)) {
+    const e = await bordas(elemento);
+    const tapa =
+      a.esquerda < e.direita && e.esquerda < a.direita && a.topo < e.base && e.topo < a.base;
+    expect(tapa, `o aviso tapa ${nome}`).toBe(false);
+  }
+}
+
 function chocolateDisponivel() {
   const chocolate = CHOCOLATE_OPTIONS.find((c) => !c.unavailable);
   if (!chocolate) throw new Error("Não há no catálogo chocolate disponível para o teste usar.");
@@ -310,11 +338,17 @@ test("com o carrinho cheio, a 11ª linha é recusada e o diálogo continua como 
   const dialogo = await abrirProduto(page, buque);
   await escolherBalao(page, balao);
   await dialogo.getByRole("button", { name: `Adicionar ${chocolate.name}`, exact: true }).click();
-  await dialogo.getByRole("button", { name: "Adicionar ao carrinho", exact: true }).click();
+  const adicionar = dialogo.getByRole("button", { name: "Adicionar ao carrinho", exact: true });
+  await adicionar.click();
 
   await expect(aviso).toBeVisible();
   await expect(carrinho(page)).toBeHidden();
   await expect(dialogo).toBeVisible();
+  const total = precoDe(buque) + EXTRAS_PRICES.balao + chocolate.price;
+  await esperarSemTapar(page, aviso, {
+    "o botão de adicionar": adicionar,
+    "a linha do total": dialogo.getByText(emReais(total), { exact: true }).locator(".."),
+  });
   await expect(dialogo.getByRole("button", { name: `Balão: ${balao}.` })).toBeVisible();
   // Só dá para tirar um chocolate que está escolhido.
   const menosUm = dialogo.getByRole("button", { name: `Remover ${chocolate.name}`, exact: true });

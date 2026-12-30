@@ -1,9 +1,11 @@
-/* Toast: aviso transitório centralizado, logo ACIMA dos FABs. z-index 2000 fica
-   acima do catálogo, FABs (150), drawer/diálogo (200–310) e lightbox (400);
-   abaixo do banner LGPD (3000).
-   Posição: os FABs ficam a bottom:20px e têm 56px de altura. Para o vão entre
-   eles e o toast espelhar o vão entre eles e a base da tela (20px), o toast fica
-   a 20 + 56 + 20 = 96px da base (+ safe-area). */
+/* Toast: mensagem transitória centralizada. z-index 2000 fica acima do catálogo,
+   FABs (150), drawer/diálogo (200–310) e lightbox (400); abaixo do banner LGPD
+   (3000).
+   Posição do sucesso: embaixo, logo ACIMA dos FABs. Eles ficam a bottom:20px e
+   têm 56px de altura. Para o vão entre eles e o toast espelhar o vão entre eles e
+   a base da tela (20px), o toast fica a 20 + 56 + 20 = 96px da base (+ safe-area).
+   Posição do aviso: em cima. Ele aparece com o diálogo ou o carrinho em uso, e
+   embaixo taparia o total e o botão de adicionar. */
 .toast-viewport {
   position: fixed;
   bottom: calc(96px + env(safe-area-inset-bottom, 0px));
@@ -13,6 +15,15 @@
   width: max-content;
   max-width: min(92vw, 440px);
   pointer-events: none; /* só o card do toast captura clique */
+  --toast-origem: 12px; /* a animação de entrada vem de baixo */
+}
+
+/* 72px: abaixo do cabeçalho do carrinho (67px) e do X do diálogo que ocupa a tela
+   toda (56px). Mais para cima, o aviso taparia os dois botões de fechar. */
+.toast-viewport--topo {
+  top: calc(72px + env(safe-area-inset-top, 0px));
+  bottom: auto;
+  --toast-origem: -12px; /* a animação de entrada vem de cima */
 }
 
 /* Toast claro: superfície branca + acento verde + texto escuro garante contraste
@@ -71,7 +82,7 @@
 @keyframes toast-in {
   from {
     opacity: 0;
-    transform: translateY(12px);
+    transform: translateY(var(--toast-origem));
   }
   to {
     opacity: 1;

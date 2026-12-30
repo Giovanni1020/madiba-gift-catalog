@@ -62,6 +62,19 @@ test("o aviso sai com exclamação e com a classe de tipo que o CSS usa", () => 
   expect(icone()?.getAttribute("aria-hidden")).toBe("true");
 });
 
+test("o aviso leva a região para o topo e o sucesso a deixa embaixo", () => {
+  const noTopo = () => regiao()?.classList.contains("toast-viewport--topo");
+
+  mostrar("Adicionado ao carrinho");
+  expect(noTopo()).toBe(false);
+
+  mostrar("Seu carrinho está cheio.", "aviso");
+  expect(noTopo()).toBe(true);
+
+  mostrar("Adicionado ao carrinho");
+  expect(noTopo()).toBe(false);
+});
+
 test("a região aria-live fica montada antes, durante e depois do toast", () => {
   const antes = regiao();
   expect(antes).not.toBeNull();
@@ -70,6 +83,7 @@ test("a região aria-live fica montada antes, durante e depois do toast", () => 
   mostrar("Seu carrinho está cheio.", "aviso");
   expect(regiao()).toBe(antes);
   expect(antes?.contains(toast())).toBe(true);
+  expect(container.querySelectorAll("[aria-live]")).toHaveLength(1);
 
   passar(8000);
   expect(toast()).toBeNull();
