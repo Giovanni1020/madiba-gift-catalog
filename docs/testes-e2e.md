@@ -40,7 +40,7 @@ produtos a partir do catálogo de verdade, e `apoio/tela.ts` junta os passos de 
 
 | Variável | Para quê | Padrão |
 |---|---|---|
-| `E2E_PORT` | Porta do servidor de teste. Use uma diferente para cada execução simultânea. | `4173` |
+| `E2E_PORT` | Porta do servidor de teste. Duas execuções ao mesmo tempo precisam de portas diferentes **e** de pastas diferentes (uma worktree para cada): o build apaga e refaz `build-e2e/`. | `4173` |
 | `E2E_BASE` | Base em teste, `cra` ou `next`: escolhe o dicionário de URL. | `cra` |
 
 ```bash
