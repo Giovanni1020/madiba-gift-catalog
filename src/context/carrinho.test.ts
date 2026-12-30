@@ -1,5 +1,12 @@
 import { test, expect } from "@jest/globals";
-import { BuqueExtras, CHOCOLATE_OPTIONS, Product } from "../data/products";
+import { BALOES, PLAQUINHAS } from "../data/adicionais";
+import {
+  BuqueExtras,
+  CHOCOLATE_OPTIONS,
+  PRODUCTS,
+  Product,
+  polaroidesMax,
+} from "../data/products";
 import type { CartItem } from "./CartContext";
 import {
   MAX_LINHAS,
@@ -16,6 +23,7 @@ const base: Product = {
   price: 5000,
   category: "cestas",
   image: "/images/teste.jpeg",
+  maxChocolates: 3,
 };
 const comVariantes: Product = {
   ...base,
@@ -129,9 +137,9 @@ test("derruba a linha de produto ou variante que não existe, ou esgotado", () =
   expect(lerUma({ varianteId: "pequeno" })).toEqual([]);
   expect(lerUma({ produtoId: 2 })).toEqual([]);
   expect(lerUma({ produtoId: 2, varianteId: "enorme" })).toEqual([]);
-  expect(
-    lerCarrinho(texto([linha()]), [{ ...base, inStock: false }]),
-  ).toEqual([]);
+  expect(lerCarrinho(texto([linha()]), [{ ...base, inStock: false }])).toEqual(
+    [],
+  );
 });
 
 test("derruba a linha com quantidade que não é inteiro positivo", () => {
@@ -187,4 +195,141 @@ test("mantém as linhas boas e fica com as 10 primeiras", () => {
   ];
   const lidas = lerCarrinho(texto(linhas), produtos);
   expect(lidas.map((i) => i.quantity)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+});
+
+// Lê uma linha de um produto montado só para o caso.
+const lerCom = (
+  mudancas: Partial<Product>,
+  extras: Partial<BuqueExtras>,
+  varianteId?: string,
+) =>
+  lerCarrinho(
+    texto([linha({ varianteId, extras: { ...semExtras, ...extras } })]),
+    [{ ...base, ...mudancas }],
+  );
+const balao = BALOES[0].nome;
+const plaquinha = PLAQUINHAS[0].nome;
+
+test("balão cai em produto com hideBalao", () => {
+  expect(lerCom({ hideBalao: true }, { balao })).toEqual([]);
+  expect(lerCom({ hideBalao: false }, { balao })).toHaveLength(1);
+});
+
+test("plaquinha e tag personalizada caem em produto com hidePlaquinha", () => {
+  for (const extras of [{ plaquinha }, { tagPersonalizada: true }]) {
+    expect(lerCom({ hidePlaquinha: true }, extras)).toEqual([]);
+    expect(lerCom({ hideBalao: true }, extras)).toHaveLength(1);
+  }
+});
+
+test("cartão cai em produto com hideCartao; mensagem sobrando sem cartão fica", () => {
+  expect(lerCom({ hideCartao: true }, { cartao: "branco" })).toEqual([]);
+  expect(lerCom({ hideCartao: true }, { cartao: "pre_escrito" })).toEqual([]);
+  expect(lerCom({}, { cartao: "branco" })).toHaveLength(1);
+  expect(
+    lerCom({ hideCartao: true }, { cartao: null, cartaoMensagem: "Oi" }),
+  ).toHaveLength(1);
+});
+
+test("polaroides caem em produto que não as oferece", () => {
+  const polaroides = true;
+  expect(
+    lerCom({ category: "buques", polaroidesMax: 0 }, { polaroides }),
+  ).toEqual([]);
+  expect(lerCom({ category: "cestas" }, { polaroides })).toEqual([]);
+  expect(lerCom({ category: "buques" }, { polaroides })).toHaveLength(1);
+  expect(lerCom({ polaroidesMax: 3 }, { polaroides })).toHaveLength(1);
+});
+
+test("chocolates acima do limite da variante, ou do produto, derrubam a linha", () => {
+  const chocolates = (n: number) => ({
+    chocolates: { ferrero: 1, ouro_branco: n - 1 },
+  });
+  expect(lerCom({ maxChocolates: 2 }, chocolates(3))).toEqual([]);
+  expect(lerCom({ maxChocolates: 3 }, chocolates(3))).toHaveLength(1);
+  expect(lerCom({ maxChocolates: undefined }, chocolates(2))).toEqual([]);
+
+  const variants = [
+    { id: "p", label: "P", price: 1, maxChocolates: 2 },
+    { id: "g", label: "G", price: 2, maxChocolates: 5 },
+    { id: "padrao", label: "Padrão", price: 3 },
+  ];
+  const produto = { maxChocolates: 3, variants };
+  expect(lerCom(produto, chocolates(3), "p")).toEqual([]);
+  expect(lerCom(produto, chocolates(5), "g")).toHaveLength(1);
+  expect(lerCom(produto, chocolates(4), "padrao")).toEqual([]);
+  expect(lerCom(produto, chocolates(3), "padrao")).toHaveLength(1);
+});
+
+test("plaquinha e tag personalizada juntas derrubam a linha", () => {
+  expect(lerCom({}, { plaquinha, tagPersonalizada: true })).toEqual([]);
+  expect(lerCom({}, { plaquinha, tagPersonalizada: false })).toHaveLength(1);
+});
+
+test("com exclusiveExtras, balão não vai junto com plaquinha nem tag", () => {
+  const exclusivo = { exclusiveExtras: true };
+  for (const extras of [{ plaquinha }, { tagPersonalizada: true }]) {
+    expect(lerCom(exclusivo, { balao, ...extras })).toEqual([]);
+    expect(lerCom(exclusivo, extras)).toHaveLength(1);
+    expect(lerCom({}, { balao, ...extras })).toHaveLength(1);
+  }
+  expect(lerCom(exclusivo, { balao })).toHaveLength(1);
+});
+
+test("adicionais em branco voltam mesmo em produto que não oferece nada", () => {
+  const nada: Partial<Product> = {
+    hideBalao: true,
+    hidePlaquinha: true,
+    hideCartao: true,
+    polaroidesMax: 0,
+    maxChocolates: undefined,
+    exclusiveExtras: true,
+  };
+  expect(lerCom(nada, {})).toHaveLength(1);
+  expect(
+    lerCom(nada, { polaroides: false, tagPersonalizada: false }),
+  ).toHaveLength(1);
+});
+
+test("todo produto disponível volta igual com tudo o que oferece", () => {
+  const chocolate = CHOCOLATE_OPTIONS.find((c) => !c.unavailable)!.id;
+  const itens: CartItem[] = PRODUCTS.filter((p) => p.inStock !== false).flatMap(
+    (product) =>
+      (product.variants?.length ? product.variants : [undefined]).flatMap(
+        (variant) => {
+          const max = variant?.maxChocolates ?? product.maxChocolates ?? 0;
+          const tudo: BuqueExtras = {
+            balao: product.hideBalao ? null : balao,
+            plaquinha: null,
+            cartao: product.hideCartao ? null : "branco",
+            cartaoMensagem: "Oi",
+            chocolates: max > 0 ? { [chocolate]: max } : {},
+            polaroides: polaroidesMax(product) > 0,
+            tagPersonalizada: false,
+          };
+          // Plaquinha e tag se excluem; nas cestas, cada uma também tira o balão.
+          const combinacoes = [tudo];
+          if (!product.hidePlaquinha) {
+            const resto = product.exclusiveExtras
+              ? { ...tudo, balao: null }
+              : tudo;
+            combinacoes.push(
+              { ...resto, plaquinha },
+              { ...resto, tagPersonalizada: true },
+            );
+          }
+          return combinacoes.map((extras) => ({
+            product,
+            ...(variant && { variant }),
+            quantity: 1,
+            extras,
+          }));
+        },
+      ),
+  );
+  expect(itens.length).toBeGreaterThan(0);
+  // Um por vez: o carrinho lido tem limite de linhas.
+  for (const item of itens) {
+    expect(lerCarrinho(gravarCarrinho([item]), PRODUCTS)).toStrictEqual([item]);
+  }
 });

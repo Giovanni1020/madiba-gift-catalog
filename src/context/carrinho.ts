@@ -9,6 +9,7 @@ import {
   BuqueExtras,
   CHOCOLATE_OPTIONS,
   Product,
+  polaroidesMax,
   ProductVariant,
 } from "../data/products";
 import type { CartItem } from "./CartContext";
@@ -78,9 +79,34 @@ function ehExtrasValido(valor: unknown): valor is BuqueExtras {
   const campos = Object.keys(VALIDADORES) as (keyof BuqueExtras)[];
   return (
     // Campo que o site não conhece é um adicional que deixou de existir.
-    Object.keys(valor).every((campo) =>
-      (campos as string[]).includes(campo),
-    ) && campos.every((campo) => VALIDADORES[campo](valor[campo]))
+    Object.keys(valor).every((campo) => (campos as string[]).includes(campo)) &&
+    campos.every((campo) => VALIDADORES[campo](valor[campo]))
+  );
+}
+
+// Os adicionais já validados ainda cabem NESTE produto? Espelha o que o
+// `ExtrasDialog` deixa montar.
+function produtoOferece(
+  product: Product,
+  variant: ProductVariant | undefined,
+  extras: BuqueExtras,
+): boolean {
+  const balao = extras.balao !== null;
+  const plaquinha = extras.plaquinha !== null;
+  const tag = !!extras.tagPersonalizada; // conta como plaquinha
+  const chocolates = Object.values(extras.chocolates).reduce(
+    (soma, quantidade) => soma + (quantidade ?? 0),
+    0,
+  );
+  const maxChocolates = variant?.maxChocolates ?? product.maxChocolates ?? 0;
+  return !(
+    (balao && product.hideBalao) ||
+    ((plaquinha || tag) && product.hidePlaquinha) ||
+    (extras.cartao !== null && product.hideCartao) ||
+    (extras.polaroides && polaroidesMax(product) === 0) ||
+    chocolates > maxChocolates ||
+    (plaquinha && tag) ||
+    (product.exclusiveExtras && balao && (plaquinha || tag))
   );
 }
 
@@ -109,6 +135,7 @@ function lerLinha(
   if (variant) item.variant = variant;
   if (extras !== undefined) {
     if (!ehExtrasValido(extras)) return null;
+    if (!produtoOferece(product, variant, extras)) return null;
     item.extras = extras;
   }
   return item;
