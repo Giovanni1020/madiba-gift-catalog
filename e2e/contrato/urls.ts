@@ -66,6 +66,11 @@ const catalogoCra = (filtros: FiltrosDaUrl = {}, item?: number) =>
     item: item?.toString(),
   });
 
+// Categoria, ordem e busca, tudo na query: fora das páginas de lista, a categoria é contexto de
+// navegação, e não rota (adendo 2, B; adendo 5, B).
+const contextoNext = (filtros: FiltrosDaUrl) =>
+  montarQuery({ categoria: tokenDaCategoria(CATEGORIA_NEXT, filtros), ...ordemEBusca(filtros) });
+
 const CONTRATOS: Record<"cra" | "next", Contrato> = {
   cra: {
     catalogo: (filtros) => catalogoCra(filtros),
@@ -77,16 +82,9 @@ const CONTRATOS: Record<"cra" | "next", Contrato> = {
     // Categoria é rota (D10); ordem e busca continuam na query.
     catalogo: (filtros = {}) =>
       `/${tokenDaCategoria(CATEGORIA_NEXT, filtros) ?? ""}${montarQuery(ordemEBusca(filtros))}`,
-    // Na URL de produto, e só nela, a categoria viaja na query (adendo 2, B).
-    produto: (produto, filtros = {}) =>
-      `/produto/${produto.slug}` +
-      montarQuery({
-        categoria: tokenDaCategoria(CATEGORIA_NEXT, filtros),
-        ...ordemEBusca(filtros),
-      }),
-    // O ADR-0009 não diz se os filtros acompanham estas duas: aqui vale a rota limpa.
-    carrinho: () => "/carrinho",
-    checkout: () => "/checkout",
+    produto: (produto, filtros = {}) => `/produto/${produto.slug}${contextoNext(filtros)}`,
+    carrinho: (filtros = {}) => `/carrinho${contextoNext(filtros)}`,
+    checkout: () => "/checkout", // sempre limpo (adendo 5, C)
   },
 };
 

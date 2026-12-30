@@ -1,7 +1,7 @@
 // Fluxo 3: recarregar com o produto aberto e um filtro ativo. O esperado muda com a migração
-// (ADR-0009, adendo 2, A), por isso há uma versão para cada base e só uma delas roda.
+// (ADR-0009, adendo 2, A, e adendo 5, A), por isso há uma versão para cada base e só uma roda.
 
-import { categoriaComVariosItens, DISPONIVEIS } from "../apoio/catalogo";
+import { categoriaComVariosItens, DISPONIVEIS, type CategoriaDeTeste } from "../apoio/catalogo";
 import { abrirProduto, dialogoDoProduto } from "../apoio/tela";
 import { expect, test } from "../apoio/teste";
 import { esperarUrl, urls, type FiltrosDaUrl } from "../contrato/urls";
@@ -50,15 +50,43 @@ test(
   },
 );
 
-test("recarregar mostra o produto em modo página, e o X leva à categoria", async ({ page }) => {
+/**
+ * Busca que acha pelo menos dois produtos da categoria, mas não todos: uma palavra do nome de um
+ * disponível, que também vem na resposta. Como no site, a busca olha o nome e a descrição.
+ */
+function buscaNaCategoria({ produtos, disponiveis }: CategoriaDeTeste) {
+  for (const produto of disponiveis) {
+    for (const termo of produto.name.split(/\s+/).filter((palavra) => palavra.length >= 4)) {
+      const achados = produtos.filter((p) =>
+        [p.name, p.description].some((t) => t.toLowerCase().includes(termo.toLowerCase())),
+      );
+      if (achados.length >= 2 && achados.length < produtos.length) {
+        return { termo, produto, achados };
+      }
+    }
+  }
+  throw new Error("Nenhuma palavra dos nomes separa parte da categoria para a busca.");
+}
+
+test("recarregar mostra o produto em modo página, e o X devolve a lista com categoria, ordem e busca", async ({
+  page,
+}) => {
   test.skip(BASE !== "next", "Só existe depois da migração para o Next.");
 
-  const { categoria, disponiveis, produtos } = categoriaComVariosItens();
-  const filtros: FiltrosDaUrl = { category: categoria };
-  const [produto] = disponiveis;
+  const daCategoria = categoriaComVariosItens();
+  const { termo, produto, achados } = buscaNaCategoria(daCategoria);
+  const filtros: FiltrosDaUrl = {
+    category: daCategoria.categoria,
+    sortOrder: "name",
+    search: termo,
+  };
   const cartoes = page.getByTestId("product-card");
+  const titulos = cartoes.getByRole("heading");
 
   await page.goto(urls.catalogo(filtros));
+  await expect(titulos).toHaveCount(achados.length);
+  const nomes = await titulos.allTextContents();
+
   await abrirProduto(page, produto);
   await esperarUrl(page, urls.produto(produto, filtros));
 
@@ -69,5 +97,5 @@ test("recarregar mostra o produto em modo página, e o X leva à categoria", asy
 
   await page.getByLabel("Fechar", { exact: true }).click();
   await esperarUrl(page, urls.catalogo(filtros));
-  await expect(cartoes).toHaveCount(produtos.length);
+  await expect(titulos).toHaveText(nomes);
 });
