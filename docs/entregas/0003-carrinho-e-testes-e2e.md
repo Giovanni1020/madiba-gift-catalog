@@ -240,7 +240,6 @@ _A orquestradora reescreve ao fechar cada onda. É o que permite retomar se a se
 - **Revisor, 2ª rodada (a pedido, Opus):** APROVADO, com três melhorias, já corrigidas: a versão Next do fluxo 3 também
   usa as setas, o adendo 5 avisa que o carrinho não volta mais vazio ao recarregar, e o escopo da v1.2 cita o adendo 5
   nos itens 6 e 8.
-- **Decisões pendentes (3):**
-  - O aviso no topo deve ficar mais estreito, para nunca cobrir o X de fechar o produto?
-  - O aviso deve continuar 8 segundos na tela, em vez dos 5 da mensagem de sucesso?
-  - Na base Next, fechar o carrinho aberto por link direto deve levar ao catálogo com os filtros?
+- **Respostas às três perguntas da 2ª rodada, em 2026-12-30:** a largura do aviso e os 8 segundos ficam como estão; na
+  base Next, fechar o carrinho aberto por link direto leva ao catálogo com os filtros (ADR-0009, adendo 5, B).
+- **Decisões pendentes:** nenhuma.

@@ -753,6 +753,11 @@ filtros sem querer.
 - O drawer não aparece mais vazio ao recarregar, como dizia o adendo 2, C: o carrinho salvo volta depois
   da montagem ([ADR-0002](0002-estado-e-persistencia-do-carrinho.md), adendo de 2026-12-30). Só fica
   vazio quando não há nada salvo na aba.
+- **Fechar o carrinho aberto por link direto** leva, com `push`, ao catálogo com a categoria, a ordem e a
+  busca da query, igual ao X do modo página. O mapa do adendo 2, C previa `router.back()` para todo
+  overlay, mas ali não há entrada anterior no site, e o "voltar" sairia dele. Quem abriu o carrinho dentro
+  do site continua com `router.back()`. Como distinguir os dois casos, inclusive ao recarregar, é
+  verificação do card B8.
 - O fallback do adendo 2, C (`redirect('/')`), se for usado, tem de levar os filtros junto: sem isso,
   recarregar os limparia.
 - `/carrinho` continua `noindex`, e a regra de canônica não muda. O 301 de `?categoria=` segue valendo só
