@@ -1,6 +1,7 @@
 // Fluxo 3: recarregar com o produto aberto e um filtro ativo. O esperado muda com a migração
 // (ADR-0009, adendo 2, A, e adendo 5, A), por isso há uma versão para cada base e só uma roda.
 
+import type { Product } from "../../src/data/products";
 import { categoriaComVariosItens, DISPONIVEIS, type CategoriaDeTeste } from "../apoio/catalogo";
 import { abrirProduto, dialogoDoProduto } from "../apoio/tela";
 import { expect, test } from "../apoio/teste";
@@ -50,17 +51,31 @@ test(
   },
 );
 
+/** Aonde uma seta leva: ao próximo da lista ou, a partir do último, ao anterior. */
+function setaDoVizinho(lista: Product[], produto: Product) {
+  const posicao = lista.indexOf(produto);
+  const temProximo = posicao < lista.length - 1;
+  const vizinho = lista[temProximo ? posicao + 1 : posicao - 1];
+  return { vizinho, rotulo: `${temProximo ? "Ver próximo" : "Ver anterior"}: ${vizinho.name}` };
+}
+
 /**
- * Busca que acha pelo menos dois produtos da categoria, mas não todos: uma palavra do nome de um
- * disponível, que também vem na resposta. Como no site, a busca olha o nome e a descrição.
+ * Busca que acha pelo menos dois disponíveis da categoria, mas não todos: uma palavra do nome de um
+ * deles, que também vem na resposta. Como no site, a busca olha o nome e a descrição.
+ *
+ * O vizinho dele na busca não é vizinho na categoria: seta que ignorasse a busca iria a outro.
  */
 function buscaNaCategoria({ produtos, disponiveis }: CategoriaDeTeste) {
+  const porNome = [...disponiveis].sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
   for (const produto of disponiveis) {
     for (const termo of produto.name.split(/\s+/).filter((palavra) => palavra.length >= 4)) {
       const achados = produtos.filter((p) =>
         [p.name, p.description].some((t) => t.toLowerCase().includes(termo.toLowerCase())),
       );
-      if (achados.length >= 2 && achados.length < produtos.length) {
+      const lista = porNome.filter((p) => achados.includes(p));
+      if (lista.length < 2) continue;
+      const { vizinho } = setaDoVizinho(lista, produto);
+      if (Math.abs(porNome.indexOf(vizinho) - porNome.indexOf(produto)) > 1) {
         return { termo, produto, achados };
       }
     }
@@ -68,7 +83,7 @@ function buscaNaCategoria({ produtos, disponiveis }: CategoriaDeTeste) {
   throw new Error("Nenhuma palavra dos nomes separa parte da categoria para a busca.");
 }
 
-test("recarregar mostra o produto em modo página, e o X devolve a lista com categoria, ordem e busca", async ({
+test("recarregar mostra o produto em modo página, as setas andam na lista da query, e o X devolve essa lista", async ({
   page,
 }) => {
   test.skip(BASE !== "next", "Só existe depois da migração para o Next.");
@@ -94,6 +109,16 @@ test("recarregar mostra o produto em modo página, e o X devolve a lista com cat
   await expect(page.getByRole("heading", { name: produto.name, exact: true })).toBeVisible();
   await esperarUrl(page, urls.produto(produto, filtros));
   await expect(cartoes).toHaveCount(0);
+
+  // As setas andam nos disponíveis, na ordem da grade.
+  const lista = nomes.flatMap((nome) =>
+    achados.filter((p) => p.name === nome && DISPONIVEIS.includes(p)),
+  );
+  const { vizinho, rotulo } = setaDoVizinho(lista, produto);
+  // Pelo rótulo, e não pelo papel: na Next a seta pode ser um link.
+  await page.getByLabel(rotulo, { exact: true }).click();
+  await expect(page.getByRole("heading", { name: vizinho.name, exact: true })).toBeVisible();
+  await esperarUrl(page, urls.produto(vizinho, filtros));
 
   await page.getByLabel("Fechar", { exact: true }).click();
   await esperarUrl(page, urls.catalogo(filtros));
