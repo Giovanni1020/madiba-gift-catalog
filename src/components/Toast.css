@@ -41,6 +41,17 @@
 
 .toast__msg {
   flex: 1;
+  /* Aviso comprido quebra linha e cabe no card, mesmo em tela de 360px. */
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+/* Aviso: rosa escuro da marca (4,6:1 sobre branco) na borda e no ícone. */
+.toast--aviso {
+  border-left-color: var(--brand-pink-dark);
+}
+.toast--aviso .toast__icon {
+  color: var(--brand-pink-dark);
 }
 
 .toast__close {

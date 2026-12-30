@@ -1,8 +1,11 @@
 import "./Toast.css";
 
+export type ToastTipo = "sucesso" | "aviso";
+
 export interface ToastData {
   id: number;
   message: string;
+  tipo: ToastTipo;
 }
 
 interface Props {
@@ -17,8 +20,10 @@ export default function Toast({ toast, onClose }: Props) {
   return (
     <div className="toast-viewport" role="status" aria-live="polite">
       {toast && (
-        <div className="toast" key={toast.id}>
-          <span className="toast__icon" aria-hidden="true">✓</span>
+        <div className={`toast toast--${toast.tipo}`} key={toast.id}>
+          <span className="toast__icon" aria-hidden="true">
+            {toast.tipo === "aviso" ? "!" : "✓"}
+          </span>
           <span className="toast__msg">{toast.message}</span>
           <button
             type="button"

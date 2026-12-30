@@ -6,16 +6,21 @@ import React, {
   useRef,
   useState,
 } from "react";
-import Toast, { ToastData } from "../components/Toast";
+import Toast, { ToastData, ToastTipo } from "../components/Toast";
 
 interface ToastContextValue {
-  // Mostra um aviso transitório. `durationMs` controla o auto-dismiss.
-  showToast: (message: string, durationMs?: number) => void;
+  // Mostra um toast transitório. `tipo` é "sucesso" se omitido; `durationMs`
+  // troca o tempo de auto-dismiss padrão do tipo.
+  showToast: (message: string, tipo?: ToastTipo, durationMs?: number) => void;
 }
 
 const ToastContext = createContext<ToastContextValue | null>(null);
 
-const DEFAULT_DURATION = 5000;
+// O aviso fica mais tempo: o texto é comprido e pede uma ação da pessoa.
+const DURACAO_PADRAO: Record<ToastTipo, number> = {
+  sucesso: 5000,
+  aviso: 8000,
+};
 
 export function ToastProvider({ children }: { children: React.ReactNode }) {
   const [toast, setToast] = useState<ToastData | null>(null);
@@ -28,10 +33,14 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const showToast = useCallback(
-    (message: string, durationMs = DEFAULT_DURATION) => {
+    (
+      message: string,
+      tipo: ToastTipo = "sucesso",
+      durationMs = DURACAO_PADRAO[tipo],
+    ) => {
       if (timerRef.current) clearTimeout(timerRef.current);
       seq.current += 1;
-      setToast({ id: seq.current, message });
+      setToast({ id: seq.current, message, tipo });
       timerRef.current = setTimeout(() => setToast(null), durationMs);
     },
     [],
