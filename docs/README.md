@@ -15,6 +15,7 @@
 | [escopo-v1.md](escopo-v1.md) | Escopo fechado do v1, spec do helper do WhatsApp, e o que fica pro v1.1+. **v1.0 encerrada.** |
 | [escopo-v1.1.md](escopo-v1.1.md) | Escopo da **v1.1**: release de feedback + polimento (sem major feature fixa), backlog herdado e o que já entrou. **Encerrada em 2026-08-25.** |
 | [escopo-v1.2.md](escopo-v1.2.md) | Escopo da **v1.2** (ativa): migração CRA → Next.js + SEO. Critérios de aceite, janela de convivência com a v1.1 em produção e roadmap declarado v1.3–v1.5. |
+| [testes-e2e.md](testes-e2e.md) | **Testes de ponta a ponta (Playwright)**: como rodar, as camadas, as variáveis, o que a suíte não cobre e onde ver o relatório no GitHub. |
 | [aparelhos-suportados.md](aparelhos-suportados.md) | Lista canônica de aparelhos/viewports que todo CSS deve suportar (mobile prioridade máxima). **Base do responsivo.** |
 | [branches-e-deploy.md](branches-e-deploy.md) | Estratégia de branches (feature → main → production) e a regra: **produção só com permissão humana** + branch de integração `next` durante a v1.2. |
 | [meta-pixel.md](meta-pixel.md) | Rastreamento via Meta Pixel: configuração (`REACT_APP_FB_PIXEL_ID`), consentimento (LGPD), eventos × ações e como validar. |

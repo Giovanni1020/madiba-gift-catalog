@@ -65,7 +65,9 @@ Regras de preenchimento:
   - `npx tsc --noEmit` (tipos; não há script de typecheck);
   - `npm test -- --watchAll=false` (**nunca** `npm test` puro, que fica em modo watch e trava o
     worker);
-  - `npm run build` (também roda o ESLint; não há script de lint).
+  - `npm run build` (também roda o ESLint; não há script de lint);
+  - `npm run e2e` (ponta a ponta; ver [`testes-e2e.md`](../testes-e2e.md)). Workers que rodem ao
+    mesmo tempo precisam cada um de um `E2E_PORT` diferente.
   - Na `next`, depois que a base trocar de ferramenta, valem os comandos do `package.json` de lá.
 - **Quando a prova é olhar a tela**, escreva também o que olhar e em qual aparelho de
   [`aparelhos-suportados.md`](../aparelhos-suportados.md). O worker não abre navegador: isso vai para

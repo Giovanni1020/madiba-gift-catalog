@@ -51,7 +51,10 @@ carrinho** — o envio pode falhar, então não limpamos cedo demais.
 - **Moeda**: `Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })`
   (helpers locais por ora; centralizar em `lib/format.ts` se a duplicação incomodar).
 - **Montagem**: array de linhas + `join('\n')` (testável, diff limpo).
-- **Teto de 10 itens** (não há compra gigante) — mantém folga sob o limite prático de URL (~2000 chars). *(ainda não aplicado.)*
+- **Teto de 10 itens** (não há compra gigante), aplicado na [entrega 0003](entregas/0003-carrinho-e-testes-e2e.md). Conta **linhas**:
+  somar quantidade a uma linha não conta. O teto **não** garante o limite prático de URL (~2000
+  chars): medido em 2026-12-29, 10 buquês com balão, cartão e chocolates dão um link de cerca de
+  3.900, e com tudo no máximo, 5.300.
 
 **Formato da mensagem:**
 

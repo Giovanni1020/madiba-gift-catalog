@@ -27,7 +27,7 @@ Trilha A** da [`seo.md`](seo.md) — os dois esquemas colidiam (o `A2` da `seo.m
 | F5 | `window.open` do WhatsApp sem `noopener` | Segurança (menor) | Não | #75 · resolvido na [entrega 0001](entregas/0001-correcoes-base-cra.md) |
 | F6 | Contagem "N itens" não tem âncora acessível | Testabilidade | **Sim** — fluxo (1) | #72 · resolvido na [entrega 0001](entregas/0001-correcoes-base-cra.md) |
 | F7 | `ExtrasDialog` sobrescreve `window.history.state` | Risco de migração | Não | ADR-0009 D6 · resolvido na [entrega 0004](entregas/0004-seletor-de-plaquinha-e-balao.md) |
-| F8 | `.env.local` com tokens reais seria disparado pelos E2E | Risco operacional | **Sim** — fluxo (5) | verificar #50/#41 |
+| F8 | `.env.local` com tokens reais seria disparado pelos E2E | Risco operacional | **Sim** — fluxo (5) | verificar #50/#41 · resolvido na [entrega 0003](entregas/0003-carrinho-e-testes-e2e.md) |
 | F9 | `useConsent` lê `localStorage` no initializer (hidratação) | Risco de migração | Não | bloco do item 8 · resolvido na [entrega 0001](entregas/0001-correcoes-base-cra.md) |
 | F10 | `Checkout` calcula `minData`/`maxData` no initializer | **Bug latente sob SSG** | Não | bloco do item 8 · resolvido na [entrega 0001](entregas/0001-correcoes-base-cra.md) |
 
@@ -184,6 +184,8 @@ tocando `history` na mão após a migração, já fixou a regra
 de PR. **Nenhuma ação agora.**
 
 ## F8 — Os E2E disparariam eventos nos tokens reais
+
+> ✅ **Resolvido na [entrega 0003](entregas/0003-carrinho-e-testes-e2e.md).** O relato abaixo é o do achado, como foi lido.
 
 **Onde:** `.env.local` (IDs reais) · [`ConsentBanner.tsx:32`](../src/components/ConsentBanner.tsx) ·
 [`Checkout.tsx:216-227`](../src/components/Checkout.tsx)
