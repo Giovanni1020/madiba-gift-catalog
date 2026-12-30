@@ -750,6 +750,9 @@ filtros sem querer.
 **Consequências**
 
 - No acesso direto e ao recarregar, a lista atrás do drawer é a da query. Sem query, é o catálogo inteiro.
+- O drawer não aparece mais vazio ao recarregar, como dizia o adendo 2, C: o carrinho salvo volta depois
+  da montagem ([ADR-0002](0002-estado-e-persistencia-do-carrinho.md), adendo de 2026-12-30). Só fica
+  vazio quando não há nada salvo na aba.
 - O fallback do adendo 2, C (`redirect('/')`), se for usado, tem de levar os filtros junto: sem isso,
   recarregar os limparia.
 - `/carrinho` continua `noindex`, e a regra de canônica não muda. O 301 de `?categoria=` segue valendo só
