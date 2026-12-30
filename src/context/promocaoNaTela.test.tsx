@@ -151,6 +151,7 @@ beforeEach(() => {
   // 23h30 (hora local) do último dia da promoção, a meia hora da virada.
   jest.useFakeTimers().setSystemTime(new Date(ano, mes - 1, dia, 23, 30));
   window.history.replaceState(null, "", "/");
+  window.sessionStorage.clear(); // o carrinho de um teste não pode chegar ao seguinte
   container = document.createElement("div");
   document.body.appendChild(container);
   root = createRoot(container);

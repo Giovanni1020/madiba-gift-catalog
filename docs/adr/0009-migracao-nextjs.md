@@ -717,3 +717,62 @@ Ajusta o **D7**.
 **Decisão.** No lugar dos carrosséis de plaquinha e balão, o `next/image` vai na grade do seletor e
 nas miniaturas dos botões que o abrem
 ([`BotaoDeAdicional.tsx`](../../src/components/BotaoDeAdicional.tsx)).
+
+## Adendo 5 — decisões de 2026-12-30
+
+Mesmo padrão dos adendos anteriores: **o texto acima permanece como está**. O contrato de URL dos testes
+de ponta a ponta ([`urls.ts`](../../e2e/contrato/urls.ts)) precisa do endereço exato de cada tela, e
+faltava fechar o que acontece com categoria, ordem e busca em três momentos: ao fechar o produto em modo
+página, no carrinho e no checkout. Vale só para a migração: o site de hoje (CRA) não muda.
+
+### A — O X do modo página devolve a lista com ordem e busca
+
+Ajusta o **adendo 2, A**, em que o X levava só a `/<categoria>`.
+
+**Decisão.** O X leva ao catálogo com a categoria, a ordem e a busca que estiverem na query do produto.
+De `/produto/<slug>?categoria=buques&ordem=nome&q=rosa`, ele vai para `/buques?ordem=nome&q=rosa`. Sem
+categoria na query, o caminho continua sendo `/`.
+
+**Por quê.** A URL do produto já traz os três, e jogá-los fora perde a lista do cliente.
+
+### B — No carrinho, os filtros acompanham na query
+
+Ajusta o **adendo 2, B**, em que `categoria` ia na query **só** na URL de produto, e completa o
+**adendo 2, C**, no acesso direto a `/carrinho`.
+
+**Decisão.** O carrinho leva os três filtros na query, no mesmo formato da URL de produto:
+`/carrinho?categoria=buques&ordem=nome`. Vale para quem chega pelo botão flutuante e para quem acabou de
+adicionar um produto.
+
+**Por quê.** É fácil abrir o carrinho só para ver o que já tem, e recarregar ali não pode limpar os
+filtros sem querer.
+
+**Consequências**
+
+- No acesso direto e ao recarregar, a lista atrás do drawer é a da query. Sem query, é o catálogo inteiro.
+- O drawer não aparece mais vazio ao recarregar, como dizia o adendo 2, C: o carrinho salvo volta depois
+  da montagem ([ADR-0002](0002-estado-e-persistencia-do-carrinho.md), adendo de 2026-12-30). Só fica
+  vazio quando não há nada salvo na aba.
+- **Fechar o carrinho aberto por link direto** leva, com `push`, ao catálogo com a categoria, a ordem e a
+  busca da query, igual ao X do modo página. O mapa do adendo 2, C previa `router.back()` para todo
+  overlay, mas ali não há entrada anterior no site, e o "voltar" sairia dele. Quem abriu o carrinho dentro
+  do site continua com `router.back()`. Como distinguir os dois casos, inclusive ao recarregar, é
+  verificação do card B8.
+- O fallback do adendo 2, C (`redirect('/')`), se for usado, tem de levar os filtros junto: sem isso,
+  recarregar os limparia.
+- `/carrinho` continua `noindex`, e a regra de canônica não muda. O 301 de `?categoria=` segue valendo só
+  na home.
+
+### C — O checkout tem endereço limpo
+
+Completa o **adendo 2, C**.
+
+**Decisão.** O checkout é sempre `/checkout`, sem filtro nenhum na query.
+
+**Por quê.** Quem chegou ao checkout dificilmente quer continuar a lista de onde parou.
+
+**Consequência para o "voltar".** O mapa de transições não muda: `carrinho → checkout` é `replace`, e o
+"voltar" do checkout é o nativo. Ele cai na entrada anterior do histórico, que ainda pode ser o catálogo
+filtrado. Isso não contradiz a decisão: ela tira os filtros da URL do checkout, e não manda apagar
+histórico. Mexer nele na mão, com `pushState`, é o que o critério de aceite da
+[v1.2](../escopo-v1.2.md) proíbe.

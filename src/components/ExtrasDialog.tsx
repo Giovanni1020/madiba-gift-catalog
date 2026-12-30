@@ -20,7 +20,7 @@ import {
   type BalaoOption,
   type PlaquinhaOption,
 } from "../data/adicionais";
-import { useCart } from "../context/CartContext";
+import { AVISO_CARRINHO_CHEIO, useCart } from "../context/CartContext";
 import { useHoje } from "../context/HojeContext";
 import { useToast } from "../context/ToastContext";
 import { track } from "../lib/analytics/metaPixel";
@@ -338,7 +338,11 @@ export default function ExtrasDialog({
 
   const handleAdd = () => {
     if (!product || product.inStock === false) return;
-    addBuque(product, extras, variant ?? undefined);
+    if (!addBuque(product, extras, variant ?? undefined)) {
+      // Continua aberto: fechar perderia tudo o que a pessoa montou.
+      showToast(AVISO_CARRINHO_CHEIO, "aviso");
+      return;
+    }
     onClose();
   };
 
@@ -417,7 +421,7 @@ export default function ExtrasDialog({
   // outra e avisa. Nas cestas (`exclusive`), qualquer uma também tira o balão.
   const handlePlaquinha = (val: PlaquinhaOption | null) => {
     if (val && extras.tagPersonalizada) {
-      showToast("Tag personalizada removida: só uma plaquinha por item.");
+      showToast("Tag personalizada removida: só uma plaquinha por item.", "aviso");
     }
     setExtras((p) => ({
       ...p,
@@ -440,6 +444,7 @@ export default function ExtrasDialog({
     if (checked && extras.plaquinha) {
       showToast(
         `Plaquinha "${extras.plaquinha}" removida: só uma plaquinha por item.`,
+        "aviso",
       );
     }
     setExtras((p) => ({
